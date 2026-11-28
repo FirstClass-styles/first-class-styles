@@ -147,8 +147,8 @@ export async function POST(request: NextRequest) {
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim() : "";
     const service = typeof body.service === "string" ? body.service.trim() : "";
-    const date = body.date;
-    const time = body.time;
+    const date = typeof body.date === "string" ? body.date : "";
+    const time = typeof body.time === "string" ? body.time : "";
     const notes = typeof body.notes === "string" ? body.notes.trim() : "";
 
     const serviceDurations: Record<string, number> = {
