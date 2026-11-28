@@ -53,19 +53,30 @@ export async function GET(request: NextRequest) {
       limit: "1000",
     });
     query.set("and", "(starts_at.gte." + localMidnightUtc(start) + ",starts_at.lt." + localMidnightUtc(end) + ")");
-    const response = await fetch(SUPABASE_URL + "/rest/v1/appointments?" + query.toString(), {
-      cache: "no-store",
-      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-    });
-    if (!response.ok) {
-      console.error("Admin calendar query failed:", response.status);
-      return error("Calendar appointments could not be loaded.", 503);
+    // Fetch in pages to avoid silently truncating busy historical ranges at 1,000 rows.
+    const appointments: unknown[] = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const pageQuery = new URLSearchParams(query);
+      pageQuery.set("limit", String(pageSize));
+      pageQuery.set("offset", String(offset));
+      const response = await fetch(SUPABASE_URL + "/rest/v1/appointments?" + pageQuery.toString(), {
+        cache: "no-store",
+        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+      });
+      if (!response.ok) {
+        console.error("Admin calendar query failed:", response.status);
+        return error("Calendar appointments could not be loaded.", 503);
+      }
+      const rows = await response.json();
+      if (!Array.isArray(rows)) return error("Calendar appointments could not be loaded.", 503);
+      appointments.push(...rows);
+      if (rows.length < pageSize) break;
     }
-    const rows = await response.json();
-    const appointments = Array.isArray(rows) ? rows.filter((a: { starts_at?: string }) =>
+    const filtered = appointments.filter((a: { starts_at?: string }) =>
       typeof a.starts_at === "string" && localDay(a.starts_at) >= start && localDay(a.starts_at) < end
-    ) : [];
-    return NextResponse.json({ appointments }, { headers: { "Cache-Control": "no-store" } });
+    );
+    return NextResponse.json({ appointments: filtered }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("Admin calendar error:", e);
     return error("Calendar appointments could not be loaded.", 503);
