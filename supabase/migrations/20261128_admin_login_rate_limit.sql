@@ -21,6 +21,10 @@ as $$
 declare
   v_attempts integer;
 begin
+  -- Opportunistically prune expired buckets to keep the table bounded.
+  delete from public.admin_login_attempt_limits
+  where window_started_at < now() - interval '1 day';
+
   if p_key !~ '^[0-9a-f]{64}$' or p_max_attempts < 1 or p_window_seconds < 1 then
     raise exception 'Invalid rate limit parameters';
   end if;
