@@ -64,6 +64,7 @@ export default function AdminCalendar() {
     const endKey = dayKey(endExclusive);
     let active = true;
     setAppointmentsLoading(true);
+    setCalendarAppointments([]);
     setAppointmentsError("");
     fetch("/api/admin/calendar?start=" + startKey + "&end=" + endKey, { cache: "no-store" })
       .then(async (response) => {
