@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
       if (rows.length < pageSize) break;
     }
     const filtered = appointments.filter((a): a is { starts_at: string } =>
-      Boolean(a) && typeof a === "object" && "starts_at" in a &&
+      a !== null && typeof a === "object" && "starts_at" in a &&
       typeof a.starts_at === "string" && localDay(a.starts_at) >= start && localDay(a.starts_at) < end
     );
     return NextResponse.json({ appointments: filtered }, { headers: { "Cache-Control": "no-store" } });
