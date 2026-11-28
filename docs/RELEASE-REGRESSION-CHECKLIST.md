@@ -124,3 +124,12 @@ Expected: both identifiers are non-null. Separately confirm the intended migrati
 - [ ] Confirm moving an active appointment to another date in staging checks the destination date's four-booking cap and overlap rules.
 
 **Source-reviewed behavior:** admin PATCH actions re-read appointment state, then apply a conditional update filtered by the expected current status/deposit state. If no row matches, the API returns 409. Cancellation and deposit rejection set status to cancelled, which removes the appointment from the overlap exclusion constraint and daily active-count trigger. Email is sent after the database status change; a notification failure does not roll back the appointment status. These checks still require isolated staging regression tests.
+
+
+## Closure-vs-booking race and IP-header release gate
+- [ ] In isolated staging, run a booking submission concurrently with an admin closure of the same date. Confirm the expected policy is enforced; if closure is meant to block all new bookings immediately, note that the current booking route checks closure before insert but closure dates are not database-triggered on appointment insert, so a race may permit one request that already passed the check.
+- [ ] Decide whether this race is acceptable or implement DB-level closure enforcement/transactional booking+closure coordination before production. Do not test this by inserting bookings into production.
+- [ ] Confirm the Vercel preview/production environment supplies the trusted `x-real-ip` header. Missing header causes rate limiting to fail closed (503), so public booking and admin login will be unavailable rather than bypass throttling.
+- [ ] Verify rate-limit cleanup/retention is operationally planned before sustained traffic; the persistent bucket table grows as new client keys are seen. Cleanup must not affect appointment or closure records.
+
+**Source review note:** Closure validation currently occurs as a separate database read before the appointment insert. This is fail-closed on read errors but not atomic with insert, so a concurrent closure change is a potential edge-case race. No closure-race code change is made in this documentation review.
