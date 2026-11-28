@@ -30,10 +30,13 @@ const clock = (iso: string) => new Intl.DateTimeFormat("en-US", {
   timeZone: SALON_TIME_ZONE, hour: "numeric", minute: "2-digit",
 }).format(new Date(iso));
 
-export default function AdminCalendar({ appointments }: { appointments: Appointment[] }) {
+export default function AdminCalendar() {
   const [month, setMonth] = useState(() => dateFromKey(todayInSalon().slice(0, 7) + "-01"));
   const [selected, setSelected] = useState(() => todayInSalon());
   const [closures, setClosures] = useState<Closure[]>([]);
+  const [calendarAppointments, setCalendarAppointments] = useState<Appointment[]>([]);
+  const [appointmentsLoading, setAppointmentsLoading] = useState(true);
+  const [appointmentsError, setAppointmentsError] = useState("");
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -52,13 +55,33 @@ export default function AdminCalendar({ appointments }: { appointments: Appointm
     } finally { setLoading(false); }
   }
   useEffect(() => { void loadClosures(); }, []);
+  useEffect(() => {
+    const first = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), 1));
+    const offset = first.getUTCDay();
+    const start = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), 1 - offset));
+    const endExclusive = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + 42));
+    const startKey = dayKey(start);
+    const endKey = dayKey(endExclusive);
+    let active = true;
+    setAppointmentsLoading(true);
+    setAppointmentsError("");
+    fetch("/api/admin/calendar?start=" + startKey + "&end=" + endKey, { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Calendar appointments could not be loaded.");
+        if (active) setCalendarAppointments(data.appointments || []);
+      })
+      .catch((error) => { if (active) setAppointmentsError(error instanceof Error ? error.message : "Calendar appointments could not be loaded."); })
+      .finally(() => { if (active) setAppointmentsLoading(false); });
+    return () => { active = false; };
+  }, [month]);
 
   const monthCells = useMemo(() => {
     const first = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), 1));
     const offset = first.getUTCDay();
     return Array.from({ length: 42 }, (_, i) => new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), i - offset + 1)));
   }, [month]);
-  const selectedAppointments = appointments.filter((a) => localDay(a.starts_at) === selected)
+  const selectedAppointments = calendarAppointments.filter((a) => localDay(a.starts_at) === selected)
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const selectedClosure = closures.find((c) => c.closed_date === selected);
 
@@ -104,7 +127,7 @@ export default function AdminCalendar({ appointments }: { appointments: Appointm
           <div className="grid grid-cols-7 gap-1">
             {monthCells.map((date) => {
               const key = dayKey(date);
-              const count = appointments.filter((a) => localDay(a.starts_at) === key && a.status !== "cancelled").length;
+              const count = calendarAppointments.filter((a) => localDay(a.starts_at) === key && a.status !== "cancelled").length;
               const closed = closureDates.has(key);
               return <button type="button" key={key} onClick={() => setSelected(key)}
                 className={"min-h-12 rounded-lg border p-1 text-sm " +
@@ -120,7 +143,7 @@ export default function AdminCalendar({ appointments }: { appointments: Appointm
         </div>
         <div className="rounded-xl border border-white/10 bg-[#0e0c0a] p-4">
           <h3 className="font-semibold">{new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(dateFromKey(selected))}</h3>
-          <p className="mb-3 mt-1 text-sm text-[#aaa49a]">{selectedAppointments.length} appointment(s) · Maryland local time</p>
+          <p className="mb-3 mt-1 text-sm text-[#aaa49a]">{selectedAppointments.length} appointment(s) · Maryland local time</p>{appointmentsLoading && <p className="mb-2 text-xs text-[#aaa49a]">Loading this calendar range…</p>}{appointmentsError && <p role="alert" className="mb-2 text-sm text-red-300">{appointmentsError}</p>}
           {selectedAppointments.length ? <div className="mb-4 space-y-2">{selectedAppointments.map((a) => <article key={a.id} className="rounded-lg border border-white/10 p-3 text-sm"><div className="flex flex-wrap justify-between gap-2"><strong>{a.customer_name}</strong><span className="text-[#d7b56d]">{clock(a.starts_at)}–{clock(a.ends_at)}</span></div><p className="text-[#aaa49a]">{a.service}</p><p className="text-xs text-[#aaa49a]">{a.status} · Deposit: {a.deposit_status}</p></article>)}</div> : <p className="mb-4 text-sm text-[#aaa49a]">No appointments scheduled for this day.</p>}
           {selectedClosure ? <div className="mb-3 rounded-lg border border-red-400/30 bg-red-950/20 p-3 text-sm text-red-200">Closed for new bookings{selectedClosure.reason ? ": " + selectedClosure.reason : "."}</div> : <div className="mb-3"><label className="mb-1 block text-xs text-[#aaa49a]" htmlFor="closure-reason">Reason (optional)</label><input id="closure-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={120} placeholder="Holiday, vacation, personal day…" className="w-full rounded-lg border border-white/15 bg-[#17130f] px-3 py-2 text-sm" /></div>}
           {selectedClosure ? <button type="button" disabled={busy} onClick={() => void reopenDate()} className="w-full rounded-lg border border-emerald-500/40 px-3 py-2 text-sm text-emerald-200 disabled:opacity-50">{busy ? "Working…" : "Reopen this date"}</button> : <button type="button" disabled={busy || loading} onClick={() => void closeDate()} className="w-full rounded-lg bg-[#d7b56d] px-3 py-2 text-sm font-bold text-[#17110a] disabled:opacity-50">{busy ? "Working…" : "Close this date to bookings"}</button>}
