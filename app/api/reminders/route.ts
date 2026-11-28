@@ -212,11 +212,14 @@ export async function GET(request: NextRequest) {
       } catch (error) {
         console.error("Reminder send or status recording failed.");
         failures.push("email send or status update failed");
-        // Release the claim so the next scheduled run can retry.
+        // A delivery or delivery-record failure is ambiguous: SMTP may have accepted the
+        // message even if tracking failed. Do not immediately release this claim,
+        // which could cause duplicate emails on the next hourly run. Hold it until
+        // the appointment time; the salon can manually follow up if a reminder is missing.
         await database("appointments?id=eq." + encodeURIComponent(appointment.id) + "&reminder_sent_at=is.null", {
           method: "PATCH",
-          body: JSON.stringify({ reminder_claimed_at: null }),
-        }).catch((releaseError) => console.error("Could not release reminder claim."));
+          body: JSON.stringify({ reminder_claimed_at: appointment.starts_at }),
+        }).catch(() => console.error("Could not extend reminder claim after ambiguous delivery."));
       }
     }
 
