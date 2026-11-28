@@ -39,7 +39,15 @@ export async function POST(request: NextRequest) {
   if (!adminConfigured()) return replyError("Admin login is not configured yet. Add the two admin environment variables in Vercel.", 503);
 
   let body: { action?: string; password?: string };
-  try { body = await request.json(); } catch { return replyError("Invalid request."); }
+  try {
+    const declaredSize = Number(request.headers.get("content-length") || "0");
+    if (declaredSize > 2048) return replyError("Request is too large.", 413);
+    const raw = await request.text();
+    if (Buffer.byteLength(raw, "utf8") > 2048) return replyError("Request is too large.", 413);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return replyError("Invalid request.");
+    body = parsed;
+  } catch { return replyError("Invalid request."); }
 
   if (body.action === "logout") {
     const response = NextResponse.json({ success: true });
@@ -133,7 +141,15 @@ export async function PATCH(request: NextRequest) {
   if (!validAdminSession(request)) return replyError("Your admin session has expired. Please sign in again.", 401);
 
   let body: { id?: string; action?: string };
-  try { body = await request.json(); } catch { return replyError("Invalid request."); }
+  try {
+    const declaredSize = Number(request.headers.get("content-length") || "0");
+    if (declaredSize > 1024) return replyError("Request is too large.", 413);
+    const raw = await request.text();
+    if (Buffer.byteLength(raw, "utf8") > 1024) return replyError("Request is too large.", 413);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return replyError("Invalid request.");
+    body = parsed;
+  } catch { return replyError("Invalid request."); }
   if (typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) return replyError("Invalid appointment reference.");
 
   let update: Record<string, string>;
