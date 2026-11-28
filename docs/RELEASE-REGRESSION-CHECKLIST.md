@@ -132,4 +132,14 @@ Expected: both identifiers are non-null. Separately confirm the intended migrati
 - [ ] Confirm the Vercel preview/production environment supplies the trusted `x-real-ip` header. Missing header causes rate limiting to fail closed (503), so public booking and admin login will be unavailable rather than bypass throttling.
 - [ ] Verify rate-limit cleanup/retention is operationally planned before sustained traffic; the persistent bucket table grows as new client keys are seen. Cleanup must not affect appointment or closure records.
 
-**Source review note:** Closure validation currently occurs as a separate database read before the appointment insert. This is fail-closed on read errors but not atomic with insert, so a concurrent closure change is a potential edge-case race. No closure-race code change is made in this documentation review.
+**Draft closure coordination tests (not yet executed):**
+- [ ] Closure wins the per-date lock; a new booking for that date is rejected by the DB trigger.
+- [ ] Booking wins the per-date lock; the closure mutation proceeds after the booking transaction. Existing booking is not silently cancelled.
+- [ ] An existing active pending-payment appointment can be confirmed after its date is closed.
+- [ ] Moving an active appointment to a closed date is rejected.
+- [ ] Reopening the date permits new booking attempts subject to normal capacity/overlap rules.
+- [ ] Two different dates can be processed independently without blocking each other unnecessarily.
+- [ ] Repeated closure upsert and delete/reopen paths acquire the date lock and remain idempotent.
+- [ ] Closure mutation and appointment insert/update lock paths are exercised under concurrent staging tests; investigate any deadlock or unexpected lock ordering.
+
+**Source review note:** The booking route still performs a friendly closure pre-check before insert. The isolated draft migration additionally enforces closure under the shared date lock in the database, intended to close the race. This migration and its concurrency behavior remain untested and must be verified in staging before release.
