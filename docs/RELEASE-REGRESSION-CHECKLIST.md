@@ -137,6 +137,7 @@ Expected: both identifiers are non-null. Separately confirm the intended migrati
 - [ ] Booking wins the per-date lock; the closure mutation proceeds after the booking transaction. Existing booking is not silently cancelled.
 - [ ] An existing active pending-payment appointment can be confirmed after its date is closed.
 - [ ] Moving an active appointment to a closed date is rejected.
+- [ ] Moving an active appointment between dates locks both old and new Maryland-local dates in ascending order and is tested concurrently for capacity on both dates.
 - [ ] Reopening the date permits new booking attempts subject to normal capacity/overlap rules.
 - [ ] Two different dates can be processed independently without blocking each other unnecessarily.
 - [ ] Repeated closure upsert and delete/reopen paths acquire the date lock and remain idempotent.
