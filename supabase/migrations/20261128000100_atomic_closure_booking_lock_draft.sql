@@ -9,6 +9,7 @@ language plpgsql
 as $$
 declare
   salon_day date;
+  previous_salon_day date;
   active_count integer;
   should_check_closed boolean := false;
 begin
@@ -18,10 +19,38 @@ begin
 
   salon_day := (new.starts_at at time zone 'America/New_York')::date;
 
-  perform pg_advisory_xact_lock(
-    hashtext('first_class_styles_daily_limit'),
-    hashtext(salon_day::text)
-  );
+  -- A date move frees capacity on the old date and consumes capacity on the new
+  -- date. Lock both dates in a consistent order when moving an active booking.
+  if tg_op = 'UPDATE'
+     and old.status in ('pending_payment', 'confirmed')
+     and old.starts_at is distinct from new.starts_at then
+    previous_salon_day := (old.starts_at at time zone 'America/New_York')::date;
+    if previous_salon_day <> salon_day then
+      if previous_salon_day < salon_day then
+        perform pg_advisory_xact_lock(
+          hashtext('first_class_styles_daily_limit'), hashtext(previous_salon_day::text)
+        );
+        perform pg_advisory_xact_lock(
+          hashtext('first_class_styles_daily_limit'), hashtext(salon_day::text)
+        );
+      else
+        perform pg_advisory_xact_lock(
+          hashtext('first_class_styles_daily_limit'), hashtext(salon_day::text)
+        );
+        perform pg_advisory_xact_lock(
+          hashtext('first_class_styles_daily_limit'), hashtext(previous_salon_day::text)
+        );
+      end if;
+    else
+      perform pg_advisory_xact_lock(
+        hashtext('first_class_styles_daily_limit'), hashtext(salon_day::text)
+      );
+    end if;
+  else
+    perform pg_advisory_xact_lock(
+      hashtext('first_class_styles_daily_limit'), hashtext(salon_day::text)
+    );
+  end if;
 
   -- Determine explicitly by operation so INSERT never relies on OLD fields.
   if tg_op = 'INSERT' then
