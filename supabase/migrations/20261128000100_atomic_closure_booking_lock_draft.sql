@@ -22,7 +22,14 @@ begin
     hashtext(salon_day::text)
   );
 
-  if exists (
+  -- Do not block confirming a reservation that was already active when the
+  -- owner closed the date. Check only new reservations, date moves, or
+  -- reactivation of a previously inactive appointment.
+  if (
+    tg_op = 'INSERT'
+    or new.starts_at is distinct from old.starts_at
+    or old.status not in ('pending_payment', 'confirmed')
+  ) and exists (
     select 1
     from public.salon_closed_dates c
     where c.closed_date = salon_day
