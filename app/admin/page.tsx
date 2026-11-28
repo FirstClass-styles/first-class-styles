@@ -204,7 +204,7 @@ export default function AdminPage() {
                 </article>) : <p className="py-5 text-center text-sm text-[#aaa49a]">Client records will appear after bookings are received.</p>}
               </div>
             </section>
-            <AdminCalendar appointments={appointments} />
+            <AdminCalendar />
 
             <section className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
               <div className="mb-5 space-y-3">
