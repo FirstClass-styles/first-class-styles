@@ -174,7 +174,9 @@ export async function PATCH(request: NextRequest) {
       id: "eq." + body.id,
       ...(body.action === "verify_deposit" || body.action === "reject_deposit"
         ? { status: "eq.pending_payment", deposit_status: "eq.pending" }
-        : {}),
+        : body.action === "cancel" || body.action === "cancel_test"
+          ? { status: "eq." + previous.status, deposit_status: "eq." + previous.deposit_status }
+          : {}),
       select: "id,status,deposit_status",
     });
     const response = await database("appointments?" + query.toString(), {
