@@ -53,8 +53,10 @@ export async function POST(request: NextRequest) {
 
   // Persistent database-backed login throttling (per trusted proxy IP hash).
   // Fail closed if the rate-limit database function is unavailable.
-  const forwardedFor = request.headers.get("x-forwarded-for") || "";
-  const clientIp = forwardedFor.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+  // Use the hosting platform's authenticated client IP header. Avoid trusting
+  // arbitrary client-supplied X-Forwarded-For values when running behind Vercel.
+  const clientIp = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") || "unknown";
   const rateKey = createHash("sha256").update(clientIp).digest("hex");
   try {
     const rateResponse = await database("rpc/consume_admin_login_attempt", {
