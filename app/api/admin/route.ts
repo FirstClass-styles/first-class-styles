@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bookingDateTime, sendEmail } from "@/lib/email";
 import { adminConfigured, clearAdminSession, sameOrigin, setAdminSession, validAdminSession } from "@/lib/admin-auth";
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,8 +51,39 @@ export async function POST(request: NextRequest) {
     return replyError("Enter your admin password.");
   }
 
+  // Persistent database-backed login throttling (per trusted proxy IP hash).
+  // Fail closed if the rate-limit database function is unavailable.
+  const forwardedFor = request.headers.get("x-forwarded-for") || "";
+  const clientIp = forwardedFor.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+  const rateKey = createHash("sha256").update(clientIp).digest("hex");
+  try {
+    const rateResponse = await database("rpc/consume_admin_login_attempt", {
+      method: "POST",
+      body: JSON.stringify({ p_key: rateKey, p_max_attempts: 5, p_window_seconds: 900 }),
+    });
+    if (!rateResponse.ok) {
+      console.error("Admin login rate-limit RPC failed with status:", rateResponse.status);
+      return replyError("Admin sign-in is temporarily unavailable. Please try again later.", 503);
+    }
+    const rateResult = await rateResponse.json();
+    if (rateResult !== true) return replyError("Too many login attempts. Please wait 15 minutes before trying again.", 429);
+  } catch (error) {
+    console.error("Admin login rate-limit check failed.");
+    return replyError("Admin sign-in is temporarily unavailable. Please try again later.", 503);
+  }
+
   if (!equalSecret(body.password, process.env.ADMIN_PASSWORD || "")) {
     return replyError("That password is not correct.", 401);
+  }
+
+  try {
+    const resetResponse = await database("rpc/reset_admin_login_attempts", {
+      method: "POST",
+      body: JSON.stringify({ p_key: rateKey }),
+    });
+    if (!resetResponse.ok) console.error("Admin login rate-limit reset failed with status:", resetResponse.status);
+  } catch (error) {
+    console.error("Admin login rate-limit reset failed.");
   }
 
   const response = NextResponse.json({ success: true });
