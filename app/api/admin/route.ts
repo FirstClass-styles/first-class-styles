@@ -55,7 +55,8 @@ export async function POST(request: NextRequest) {
   // Fail closed if the rate-limit database function is unavailable.
   // Use the hosting platform's authenticated client IP header. Avoid trusting
   // arbitrary client-supplied X-Forwarded-For values when running behind Vercel.
-  const clientIp = request.headers.get("x-real-ip")?.trim() || "unknown";
+  const clientIp = request.headers.get("x-real-ip")?.trim();
+  if (!clientIp) return replyError("Admin sign-in is temporarily unavailable. Please try again later.", 503);
   const rateKey = createHash("sha256").update(clientIp).digest("hex");
   try {
     const rateResponse = await database("rpc/consume_admin_login_attempt", {
