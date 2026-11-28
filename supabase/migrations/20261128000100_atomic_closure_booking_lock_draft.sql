@@ -10,6 +10,7 @@ as $$
 declare
   salon_day date;
   active_count integer;
+  should_check_closed boolean := false;
 begin
   if new.status not in ('pending_payment', 'confirmed') then
     return new;
@@ -22,14 +23,17 @@ begin
     hashtext(salon_day::text)
   );
 
-  -- Do not block confirming a reservation that was already active when the
-  -- owner closed the date. Check only new reservations, date moves, or
-  -- reactivation of a previously inactive appointment.
-  if (
-    tg_op = 'INSERT'
-    or new.starts_at is distinct from old.starts_at
-    or old.status not in ('pending_payment', 'confirmed')
-  ) and exists (
+  -- Determine explicitly by operation so INSERT never relies on OLD fields.
+  if tg_op = 'INSERT' then
+    should_check_closed := true;
+  elsif tg_op = 'UPDATE' then
+    should_check_closed :=
+      new.starts_at is distinct from old.starts_at
+      or old.status not in ('pending_payment', 'confirmed');
+  end if;
+
+  -- Confirming an already-active reservation after a closure is allowed.
+  if should_check_closed and exists (
     select 1
     from public.salon_closed_dates c
     where c.closed_date = salon_day
