@@ -16,6 +16,21 @@ function validDateKey(value: string | null): value is string {
   const date = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
+function localMidnightUtc(dateKey: string) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const target = Date.UTC(year, month - 1, day, 0, 0, 0);
+  let guess = target;
+  for (let i = 0; i < 3; i++) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+    }).formatToParts(new Date(guess));
+    const get = (type: string) => Number(parts.find((p) => p.type === type)?.value || 0);
+    const represented = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+    guess += target - represented;
+  }
+  return new Date(guess).toISOString();
+}
 function localDay(value: string) {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(value));
   const get = (type: string) => parts.find((p) => p.type === type)?.value || "";
@@ -31,14 +46,13 @@ export async function GET(request: NextRequest) {
   if (span < 1 || span > 45) return error("Calendar range is too large.", 400);
   if (!SUPABASE_URL || !SUPABASE_KEY) return error("Appointment database is not configured.", 503);
   try {
-    // UTC bounds include the full Maryland local-day range; filter exact local dates below.
+    // Query exact salon-local midnight boundaries, adjusting for EST/EDT.
     const query = new URLSearchParams({
       select: "id,customer_name,customer_phone,service,starts_at,ends_at,status,deposit_status",
       order: "starts_at.asc",
       limit: "1000",
     });
-    const endBuffer = new Date(Date.parse(end + "T00:00:00Z") + 86400000).toISOString();
-    query.set("and", "(starts_at.gte." + start + "T00:00:00.000Z,starts_at.lt." + endBuffer + ")");
+    query.set("and", "(starts_at.gte." + localMidnightUtc(start) + ",starts_at.lt." + localMidnightUtc(end) + ")");
     const response = await fetch(SUPABASE_URL + "/rest/v1/appointments?" + query.toString(), {
       cache: "no-store",
       headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
