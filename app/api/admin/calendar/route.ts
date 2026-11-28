@@ -37,8 +37,8 @@ export async function GET(request: NextRequest) {
       order: "starts_at.asc",
       limit: "1000",
     });
-    query.append("starts_at", "gte." + start + "T00:00:00.000Z");
-    query.append("starts_at", "lt." + end + "T00:00:00.000Z");
+    const endBuffer = new Date(Date.parse(end + "T00:00:00Z") + 86400000).toISOString();
+    query.set("and", "(starts_at.gte." + start + "T00:00:00.000Z,starts_at.lt." + endBuffer + ")");
     const response = await fetch(SUPABASE_URL + "/rest/v1/appointments?" + query.toString(), {
       cache: "no-store",
       headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
