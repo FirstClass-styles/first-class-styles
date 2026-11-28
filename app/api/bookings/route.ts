@@ -110,7 +110,20 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return jsonError("Request origin could not be verified.", 403);
   try {
-    const body = await request.json();
+    // Keep the booking payload small: valid notes are limited to 1,500 chars.
+    // Check declared and actual UTF-8 size before parsing to avoid oversized JSON payloads.
+    const declaredLength = Number(request.headers.get("content-length") || "0");
+    if (declaredLength > 8192) return jsonError("Booking details are too long. Please shorten your notes.", 413);
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 8192) return jsonError("Booking details are too long. Please shorten your notes.", 413);
+    let body: Record<string, unknown>;
+    try {
+      const parsed = JSON.parse(rawBody);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return jsonError("Invalid booking request.", 400);
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return jsonError("Invalid booking request.", 400);
+    }
     // Reject submissions caught by the hidden honeypot without processing them.
     if (typeof body.website === "string" && body.website.trim()) {
       return jsonError("Unable to submit this booking request.", 400);
