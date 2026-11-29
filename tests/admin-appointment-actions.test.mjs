@@ -51,3 +51,8 @@ test("refuses test-cancelling an already cancelled appointment", () => {
 test("rejects unknown actions", () => {
   assert.equal(buildAppointmentActionPlan("send_money", pending).status, 400);
 });
+
+test("refuses to add a duplicate test-record marker", () => {
+  const alreadyMarked = { ...cancelled, customer_notes: "[TEST RECORD] client requested cancellation" };
+  assert.equal(buildAppointmentActionPlan("mark_test", alreadyMarked).status, 409);
+});
