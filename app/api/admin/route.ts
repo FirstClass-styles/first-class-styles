@@ -160,7 +160,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const lookup = new URLSearchParams({
       id: "eq." + body.id,
-      select: "id,customer_name,customer_email,service,starts_at,ends_at,status,deposit_status,customer_notes",
+      select: "id,customer_name,customer_email,service,starts_at,ends_at,status,deposit_amount,deposit_status,customer_notes",
     });
     const beforeResponse = await database("appointments?" + lookup.toString());
     if (!beforeResponse.ok) {
