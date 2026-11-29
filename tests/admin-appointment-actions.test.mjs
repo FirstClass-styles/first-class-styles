@@ -2,13 +2,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildAppointmentActionPlan } from "../lib/admin-appointment-actions.mjs";
 
-const pending = { status: "pending_payment", deposit_status: "pending", customer_notes: null };
+const pending = { status: "pending_payment", deposit_amount: 25, deposit_status: "pending", customer_notes: null };
 const cancelled = { status: "cancelled", deposit_status: "pending", customer_notes: "client requested cancellation" };
 
 test("verifies only a pending $25 deposit and atomically requires pending state", () => {
   const plan = buildAppointmentActionPlan("verify_deposit", pending);
   assert.deepEqual(plan.update, { deposit_status: "verified", status: "confirmed" });
   assert.deepEqual(plan.filters, { status: "eq.pending_payment", deposit_status: "eq.pending" });
+});
+
+
+test("refuses verification when the recorded deposit is below $25", () => {
+  const plan = buildAppointmentActionPlan("verify_deposit", { ...pending, deposit_amount: 20 });
+  assert.equal(plan.status, 409);
+  assert.match(plan.error, /exactly \$25/);
+});
+
+test("refuses verification when the deposit amount is missing or malformed", () => {
+  for (const deposit_amount of [null, undefined, "25", Number.NaN]) {
+    const plan = buildAppointmentActionPlan("verify_deposit", { ...pending, deposit_amount });
+    assert.equal(plan.status, 409);
+  }
 });
 
 test("rejects only a pending deposit and releases the booking", () => {
