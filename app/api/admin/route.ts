@@ -192,7 +192,12 @@ export async function PATCH(request: NextRequest) {
         ? { status: "eq.pending_payment", deposit_status: "eq.pending" }
         : body.action === "cancel" || body.action === "cancel_test"
           ? { status: "eq." + previous.status, deposit_status: "eq." + previous.deposit_status }
-          : {}),
+          : body.action === "mark_test"
+            ? {
+                status: "eq.cancelled",
+                customer_notes: previous.customer_notes === null ? "is.null" : "eq." + previous.customer_notes,
+              }
+            : {}),
       select: "id,status,deposit_status",
     });
     const response = await database("appointments?" + query.toString(), {
@@ -280,7 +285,12 @@ export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id") || "";
   if (!/^[0-9a-f-]{36}$/i.test(id)) return replyError("Invalid appointment reference.");
   try {
-    const check = await database("appointments?id=eq." + encodeURIComponent(id) + "&select=id,status,customer_notes"); if (!check.ok) return replyError("The record could not be checked before deletion.", 503); const checked = await check.json(); if (!Array.isArray(checked) || checked.length === 0) return replyError("Appointment not found.", 404); if (checked[0].status !== "cancelled" || !String(checked[0].customer_notes || "").startsWith("[TEST RECORD]")) return replyError("Only cancelled records explicitly marked as test records can be permanently deleted.", 409); const query = new URLSearchParams({ id: "eq." + id, status: "eq.cancelled", select: "id" });
+    const check = await database("appointments?id=eq." + encodeURIComponent(id) + "&select=id,status,customer_notes"); if (!check.ok) return replyError("The record could not be checked before deletion.", 503); const checked = await check.json(); if (!Array.isArray(checked) || checked.length === 0) return replyError("Appointment not found.", 404); if (checked[0].status !== "cancelled" || !String(checked[0].customer_notes || "").startsWith("[TEST RECORD]")) return replyError("Only cancelled records explicitly marked as test records can be permanently deleted.", 409); const query = new URLSearchParams({
+      id: "eq." + id,
+      status: "eq.cancelled",
+      customer_notes: "eq." + checked[0].customer_notes,
+      select: "id",
+    });
     const response = await database("appointments?" + query.toString(), { method: "DELETE" });
     if (!response.ok) {
       console.error("Admin appointment delete failed with status:", response.status);
