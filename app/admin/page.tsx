@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminCalendar from "@/components/admin-calendar";
+import AdminWelcome from "@/components/admin-welcome";
 
 type Appointment = {
   id: string;
@@ -184,8 +185,16 @@ export default function AdminPage() {
           </section>
         ) : (
           <>
-            <section aria-label="Appointment overview" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-5"><p className="text-sm text-[#aaa49a]">Total appointments</p><p className="mt-2 text-3xl font-semibold">{appointments.length}</p></div>
+            <AdminWelcome />
+            <nav aria-label="Dashboard sections" className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-[#d7b56d]/20 bg-[#17130f]/80 p-3">
+              <a href="#overview" className="rounded-full border border-[#d7b56d]/30 px-4 py-2 text-xs font-medium text-[#f5dc9d] transition hover:bg-[#d7b56d]/10">Overview</a>
+              <a href="#clients" className="rounded-full border border-[#d7b56d]/30 px-4 py-2 text-xs font-medium text-[#f5dc9d] transition hover:bg-[#d7b56d]/10">Clients</a>
+              <a href="#calendar" className="rounded-full border border-[#d7b56d]/30 px-4 py-2 text-xs font-medium text-[#f5dc9d] transition hover:bg-[#d7b56d]/10">Calendar</a>
+              <a href="#appointments" className="rounded-full border border-[#d7b56d]/30 px-4 py-2 text-xs font-medium text-[#f5dc9d] transition hover:bg-[#d7b56d]/10">Appointments</a>
+            </nav>
+            <p className="mb-4 text-xs leading-5 text-[#aaa49a]">Dashboard totals and client insights reflect appointment records currently loaded. Load older appointments below to include more booking history.</p>
+            <section id="overview" aria-label="Appointment overview" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-5"><p className="text-sm text-[#aaa49a]">Appointments loaded</p><p className="mt-2 text-3xl font-semibold">{appointments.length}</p></div>
               <div className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-5"><p className="text-sm text-[#aaa49a]">Today's appointments</p><p className="mt-2 text-3xl font-semibold">{todayCount}</p></div>
               <div className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-5"><p className="text-sm text-[#aaa49a]">Upcoming appointments</p><p className="mt-2 text-3xl font-semibold">{upcomingCount}</p></div>
               <div className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-5"><p className="text-sm text-[#aaa49a]">Deposits awaiting verification</p><p className="mt-2 text-3xl font-semibold text-[#f5dc9d]">{pendingCount}</p></div>
@@ -201,8 +210,8 @@ export default function AdminPage() {
               <div className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-5"><p className="text-sm text-[#aaa49a]">Most booked services</p><div className="mt-2 space-y-1">{popularServices.length ? popularServices.map(([name,count]) => <p key={name} className="flex justify-between gap-2 text-sm"><span className="truncate">{name}</span><strong>{count}</strong></p>) : <p className="text-sm text-[#aaa49a]">No booking data yet</p>}</div></div>
             </section>
 
-            <section aria-label="Client directory" className="mb-6 rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
-              <div className="mb-4"><h2 className="text-xl font-semibold">Client directory</h2><p className="mt-1 text-sm text-[#aaa49a]">Private contact and visit overview, grouped by phone number. Based on the latest 200 appointment records currently loaded.</p></div>
+            <section id="clients" aria-label="Client directory" className="mb-6 rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
+              <div className="mb-4"><h2 className="text-xl font-semibold">Client directory</h2><p className="mt-1 text-sm text-[#aaa49a]">Private contact and visit overview, grouped by phone number. Based on appointment records currently loaded; load older records to expand this view.</p></div>
               <div className="space-y-3">
                 {clientDirectory.length ? clientDirectory.map((client) => <article key={client.phone.replace(/\D/g, "")} className="rounded-xl border border-white/10 bg-[#0e0c0a] p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold">{client.name}</h3><p className="text-xs text-[#aaa49a]">{client.visits} active appointment{client.visits === 1 ? "" : "s"} in records</p></div><span className="text-xs text-[#d7b56d]">Last booking: {dateTime(client.latest)}</span></div>
@@ -210,9 +219,9 @@ export default function AdminPage() {
                 </article>) : <p className="py-5 text-center text-sm text-[#aaa49a]">Client records will appear after bookings are received.</p>}
               </div>
             </section>
-            <AdminCalendar />
+            <div id="calendar" className="scroll-mt-4"><AdminCalendar /></div>
 
-            <section className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
+            <section id="appointments" className="scroll-mt-4 rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
               <div className="mb-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">Appointments</h2><p className="mt-1 text-sm text-[#aaa49a]">{appointments.length} records loaded{hasMore ? " · more history available" : " · all records loaded"} · times shown in Maryland local time</p></div>
                   <select aria-label="Filter appointments" value={filter} onChange={(e) => setFilter(e.target.value)} className="w-full rounded-xl border border-[#d7b56d]/30 bg-[#080706] px-3 py-3 text-sm sm:w-auto"><option value="all">All appointments</option><option value="pending">Deposit pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option></select>
