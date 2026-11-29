@@ -4,7 +4,7 @@ import { useState } from "react";
 
 /**
  * Replaceable welcome portrait slot for the private salon dashboard.
- * Add the approved stylist portrait at public/kimariah-dashboard.jpg when ready.
+ * Add the approved stylist portrait at public/kemariah-dashboard.jpg when ready.
  */
 export default function AdminWelcome() {
   const [imageUnavailable, setImageUnavailable] = useState(false);
@@ -32,8 +32,10 @@ export default function AdminWelcome() {
         <div className="relative min-h-[190px] border-t border-[#d7b56d]/15 bg-[#100e0b] md:min-h-[230px] md:border-l md:border-t-0">
           {!imageUnavailable ? (
             <img
-              src="/kimariah-dashboard.jpg"
-              alt="Kimariah, stylist at First Class Styles"
+              src="/kemariah-dashboard.jpg"
+              alt="Kemariah, stylist at First Class Styles"
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover object-center"
               onError={() => setImageUnavailable(true)}
             />
@@ -44,7 +46,7 @@ export default function AdminWelcome() {
               </div>
               <p className="mt-4 text-sm font-medium text-[#e8d8b5]">Stylist portrait space</p>
               <p className="mt-1 max-w-xs text-xs leading-5 text-[#91877c]">
-                Kimariah’s approved photo will appear here when it is ready.
+                Kemariah’s approved photo will appear here when it is ready.
               </p>
             </div>
           )}
