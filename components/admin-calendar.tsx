@@ -76,7 +76,8 @@ export default function AdminCalendar() {
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Calendar appointments could not be loaded.");
-        if (active) setCalendarAppointments(data.appointments || []);
+        if (!Array.isArray(data.appointments)) throw new Error("The appointment calendar returned an invalid response.");
+        if (active) setCalendarAppointments(data.appointments);
       })
       .catch((error) => { if (active) setAppointmentsError(error instanceof Error ? error.message : "Calendar appointments could not be loaded."); })
       .finally(() => { if (active) setAppointmentsLoading(false); });
@@ -91,6 +92,13 @@ export default function AdminCalendar() {
   const selectedAppointments = calendarAppointments.filter((a) => localDay(a.starts_at) === selected)
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const selectedClosure = closures.find((c) => c.closed_date === selected);
+
+  function changeMonth(offset: number) {
+    const nextMonth = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + offset, 1));
+    setMonth(nextMonth);
+    setSelected(dayKey(nextMonth));
+    setMessage("");
+  }
 
   async function closeDate() {
     if (loading || closuresError || appointmentsLoading || appointmentsError) return;
@@ -128,9 +136,9 @@ export default function AdminCalendar() {
       <div className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
         <div>
           <div className="mb-3 flex items-center justify-between gap-3">
-            <button type="button" onClick={() => setMonth(new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth()-1, 1)))} className="rounded-lg border border-[#d7b56d]/30 px-3 py-2" aria-label="Previous month">‹</button>
+            <button type="button" onClick={() => changeMonth(-1)} className="rounded-lg border border-[#d7b56d]/30 px-3 py-2" aria-label="Previous month">‹</button>
             <h3 className="font-semibold">{new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(month)}</h3>
-            <button type="button" onClick={() => setMonth(new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth()+1, 1)))} className="rounded-lg border border-[#d7b56d]/30 px-3 py-2" aria-label="Next month">›</button>
+            <button type="button" onClick={() => changeMonth(1)} className="rounded-lg border border-[#d7b56d]/30 px-3 py-2" aria-label="Next month">›</button>
           </div>
           <div className="grid grid-cols-7 gap-1 text-center text-xs text-[#aaa49a]">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d) => <div key={d} className="py-2">{d}</div>)}</div>
           <div className="grid grid-cols-7 gap-1">
