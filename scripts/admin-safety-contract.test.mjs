@@ -10,9 +10,10 @@ test("deposit controls are shown only for an unverified pending-payment appointm
   assert.match(adminPage, /a\.status === "pending_payment" && a\.deposit_status === "pending"/);
 });
 
-test("server rejects deposit verification unless both pending states still match", () => {
-  assert.match(adminApi, /body\.action === "verify_deposit"[\s\S]*?previous\.status !== "pending_payment" \|\| previous\.deposit_status !== "pending"/);
-  assert.match(adminApi, /body\.action === "verify_deposit" \|\| body\.action === "reject_deposit"[\s\S]*?status: "eq\.pending_payment", deposit_status: "eq\.pending"/);
+test("server delegates appointment actions to the tested conditional action planner", () => {
+  assert.match(adminApi, /buildAppointmentActionPlan\(body\.action \|\| "", previous\)/);
+  assert.match(adminApi, /\.\.\.plan\.filters/);
+  assert.match(adminApi, /rows\.length === 0\) return replyError\("This appointment changed while the action was being processed[\s\S]*?409\)/);
 });
 
 test("test cancellation suppresses customer email", () => {
@@ -24,9 +25,11 @@ test("permanent deletion is restricted to cancelled records marked as tests", ()
   assert.match(adminApi, /customer_notes: "eq\." \+ checked\[0\]\.customer_notes/);
 });
 
-test("cancellation updates use a compare-and-set filter including previous notes", () => {
-  assert.match(adminApi, /customer_notes: previous\.customer_notes === null \? "is\.null" : "eq\." \+ previous\.customer_notes/);
-  assert.match(adminApi, /rows\.length === 0\) return replyError\("This appointment changed while the action was being processed[\s\S]*?409\)/);
+test("shared action planner protects pending deposits and compares previous notes", () => {
+  const actionPlanner = readFileSync(new URL("../lib/admin-appointment-actions.mjs", import.meta.url), "utf8");
+  assert.match(actionPlanner, /previous\.status !== "pending_payment" \|\| previous\.deposit_status !== "pending"/);
+  assert.match(actionPlanner, /status: "eq\.pending_payment", deposit_status: "eq\.pending"/);
+  assert.match(actionPlanner, /customer_notes: previous\.customer_notes === null \? "is\.null" : "eq\." \+ previous\.customer_notes/);
 });
 
 test("closure reads and writes require an authenticated admin session", () => {
