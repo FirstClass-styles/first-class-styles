@@ -32,6 +32,11 @@ test("shared action planner protects pending deposits and compares previous note
   assert.match(actionPlanner, /customer_notes: previous\.customer_notes === null \? "is\.null" : "eq\." \+ previous\.customer_notes/);
 });
 
+test("email-suppressed test cancellation requires explicit typed confirmation in the dashboard", () => {
+  assert.match(adminPage, /TEST-ONLY ACTION: Cancel this fake appointment[\s\S]*?window\.prompt\(['"]To confirm this is a fake appointment, type TEST RECORD exactly:/);
+  assert.match(adminPage, /confirmation !== "TEST RECORD"[\s\S]*?Test cancellation was not completed/);
+});
+
 test("closure reads and writes require an authenticated admin session", () => {
   assert.match(closuresApi, /export async function GET\(request: NextRequest\) \{\s*if \(!validAdminSession\(request\)\)/);
   assert.match(closuresApi, /export async function POST\(request: NextRequest\) \{\s*if \(!sameOrigin\(request\)\)[\s\S]*?if \(!validAdminSession\(request\)\)/);
