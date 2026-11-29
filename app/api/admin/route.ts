@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bookingDateTime, sendEmail } from "@/lib/email";
 import { adminConfigured, clearAdminSession, sameOrigin, setAdminSession, validAdminSession } from "@/lib/admin-auth";
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,7 +39,15 @@ export async function POST(request: NextRequest) {
   if (!adminConfigured()) return replyError("Admin login is not configured yet. Add the two admin environment variables in Vercel.", 503);
 
   let body: { action?: string; password?: string };
-  try { body = await request.json(); } catch { return replyError("Invalid request."); }
+  try {
+    const declaredSize = Number(request.headers.get("content-length") || "0");
+    if (declaredSize > 2048) return replyError("Request is too large.", 413);
+    const raw = await request.text();
+    if (Buffer.byteLength(raw, "utf8") > 2048) return replyError("Request is too large.", 413);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return replyError("Invalid request.");
+    body = parsed;
+  } catch { return replyError("Invalid request."); }
 
   if (body.action === "logout") {
     const response = NextResponse.json({ success: true });
@@ -51,8 +59,41 @@ export async function POST(request: NextRequest) {
     return replyError("Enter your admin password.");
   }
 
+  // Persistent database-backed login throttling (per trusted proxy IP hash).
+  // Fail closed if the rate-limit database function is unavailable.
+  // Use the hosting platform's authenticated client IP header. Avoid trusting
+  // arbitrary client-supplied X-Forwarded-For values when running behind Vercel.
+  const clientIp = request.headers.get("x-real-ip")?.trim();
+  if (!clientIp) return replyError("Admin sign-in is temporarily unavailable. Please try again later.", 503);
+  const rateKey = createHash("sha256").update(clientIp).digest("hex");
+  try {
+    const rateResponse = await database("rpc/consume_admin_login_attempt", {
+      method: "POST",
+      body: JSON.stringify({ p_key: rateKey, p_max_attempts: 5, p_window_seconds: 900 }),
+    });
+    if (!rateResponse.ok) {
+      console.error("Admin login rate-limit RPC failed with status:", rateResponse.status);
+      return replyError("Admin sign-in is temporarily unavailable. Please try again later.", 503);
+    }
+    const rateResult = await rateResponse.json();
+    if (rateResult !== true) return replyError("Too many login attempts. Please wait 15 minutes before trying again.", 429);
+  } catch (error) {
+    console.error("Admin login rate-limit check failed.");
+    return replyError("Admin sign-in is temporarily unavailable. Please try again later.", 503);
+  }
+
   if (!equalSecret(body.password, process.env.ADMIN_PASSWORD || "")) {
     return replyError("That password is not correct.", 401);
+  }
+
+  try {
+    const resetResponse = await database("rpc/reset_admin_login_attempts", {
+      method: "POST",
+      body: JSON.stringify({ p_key: rateKey }),
+    });
+    if (!resetResponse.ok) console.error("Admin login rate-limit reset failed with status:", resetResponse.status);
+  } catch (error) {
+    console.error("Admin login rate-limit reset failed.");
   }
 
   const response = NextResponse.json({ success: true });
@@ -100,7 +141,15 @@ export async function PATCH(request: NextRequest) {
   if (!validAdminSession(request)) return replyError("Your admin session has expired. Please sign in again.", 401);
 
   let body: { id?: string; action?: string };
-  try { body = await request.json(); } catch { return replyError("Invalid request."); }
+  try {
+    const declaredSize = Number(request.headers.get("content-length") || "0");
+    if (declaredSize > 1024) return replyError("Request is too large.", 413);
+    const raw = await request.text();
+    if (Buffer.byteLength(raw, "utf8") > 1024) return replyError("Request is too large.", 413);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return replyError("Invalid request.");
+    body = parsed;
+  } catch { return replyError("Invalid request."); }
   if (typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) return replyError("Invalid appointment reference.");
 
   let update: Record<string, string>;
@@ -141,7 +190,9 @@ export async function PATCH(request: NextRequest) {
       id: "eq." + body.id,
       ...(body.action === "verify_deposit" || body.action === "reject_deposit"
         ? { status: "eq.pending_payment", deposit_status: "eq.pending" }
-        : {}),
+        : body.action === "cancel" || body.action === "cancel_test"
+          ? { status: "eq." + previous.status, deposit_status: "eq." + previous.deposit_status }
+          : {}),
       select: "id,status,deposit_status",
     });
     const response = await database("appointments?" + query.toString(), {

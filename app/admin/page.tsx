@@ -107,8 +107,14 @@ export default function AdminPage() {
   }
 
   async function logout() {
-    await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) });
-    setSignedIn(false); setAppointments([]); setNotice("You have signed out.");
+    // Clear the local admin view immediately; the server cookie is cleared by the logout request.
+    setSignedIn(false); setAppointments([]); setNotice("You have signed out locally.");
+    try {
+      const response = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logout" }) });
+      if (!response.ok) setNotice("Signed out locally. Server session clearing could not be confirmed; close this tab if needed.");
+    } catch {
+      setNotice("Signed out locally. Server session clearing could not be confirmed; close this tab if needed.");
+    }
   }
 
   const filtered = useMemo(() => appointments.filter((a) => {
@@ -204,7 +210,7 @@ export default function AdminPage() {
                 </article>) : <p className="py-5 text-center text-sm text-[#aaa49a]">Client records will appear after bookings are received.</p>}
               </div>
             </section>
-            <AdminCalendar appointments={appointments} />
+            <AdminCalendar />
 
             <section className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
               <div className="mb-5 space-y-3">

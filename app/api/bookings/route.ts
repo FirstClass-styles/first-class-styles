@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bookingDateTime, sendEmail } from "@/lib/email";
+import { sameOrigin } from "@/lib/admin-auth";
+import { createHash } from "node:crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -106,14 +108,47 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!sameOrigin(request)) return jsonError("Request origin could not be verified.", 403);
   try {
-    const body = await request.json();
+    // Keep the booking payload small: valid notes are limited to 1,500 chars.
+    // Check declared and actual UTF-8 size before parsing to avoid oversized JSON payloads.
+    const declaredLength = Number(request.headers.get("content-length") || "0");
+    if (declaredLength > 8192) return jsonError("Booking details are too long. Please shorten your notes.", 413);
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 8192) return jsonError("Booking details are too long. Please shorten your notes.", 413);
+    let body: Record<string, unknown>;
+    try {
+      const parsed = JSON.parse(rawBody);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return jsonError("Invalid booking request.", 400);
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return jsonError("Invalid booking request.", 400);
+    }
+    // Reject submissions caught by the hidden honeypot without processing them.
+    if (typeof body.website === "string" && body.website.trim()) {
+      return jsonError("Unable to submit this booking request.", 400);
+    }
+    // Rate-limit public booking attempts by trusted hosting IP header (hashed before storage).
+    const clientIp = request.headers.get("x-real-ip")?.trim();
+    if (!clientIp) return jsonError("Booking service is temporarily unavailable. Please try again shortly.", 503);
+    const rateKey = createHash("sha256").update(clientIp).digest("hex");
+    const rateResponse = await supabaseRequest("rpc/consume_public_booking_attempt", {
+      method: "POST",
+      body: JSON.stringify({ p_key: rateKey, p_max_attempts: 8, p_window_seconds: 600 }),
+    });
+    if (!rateResponse.ok) {
+      console.error("Public booking rate-limit RPC failed with status:", rateResponse.status);
+      return jsonError("Booking service is temporarily unavailable. Please try again shortly.", 503);
+    }
+    if (await rateResponse.json() !== true) {
+      return jsonError("Too many booking attempts. Please wait 10 minutes before trying again.", 429);
+    }
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const phone = typeof body.phone === "string" ? body.phone.trim() : "";
     const email = typeof body.email === "string" ? body.email.trim() : "";
     const service = typeof body.service === "string" ? body.service.trim() : "";
-    const date = body.date;
-    const time = body.time;
+    const date = typeof body.date === "string" ? body.date : "";
+    const time = typeof body.time === "string" ? body.time : "";
     const notes = typeof body.notes === "string" ? body.notes.trim() : "";
 
     const serviceDurations: Record<string, number> = {
@@ -134,7 +169,7 @@ export async function POST(request: NextRequest) {
     if (email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
       return jsonError("Please enter a valid email address.");
     }
-    if (!(service in serviceDurations)) return jsonError("Please choose one of the listed salon services.");
+    if (!Object.prototype.hasOwnProperty.call(serviceDurations, service)) return jsonError("Please choose one of the listed salon services.");
     if (!validDateText(date) || !times.includes(time)) return jsonError("Please choose an available date and start time.");
     const durationMinutes = serviceDurations[service];
     if (notes.length > 1500) return jsonError("Please shorten your appointment notes.");

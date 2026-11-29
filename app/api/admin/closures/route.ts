@@ -35,7 +35,15 @@ export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return error("Request origin could not be verified.", 403);
   if (!validAdminSession(request)) return error("Your admin session has expired. Please sign in again.", 401);
   let body: { date?: string; reason?: string };
-  try { body = await request.json(); } catch { return error("Invalid request."); }
+  try {
+    const declaredSize = Number(request.headers.get("content-length") || "0");
+    if (declaredSize > 2048) return error("Request is too large.", 413);
+    const raw = await request.text();
+    if (Buffer.byteLength(raw, "utf8") > 2048) return error("Request is too large.", 413);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return error("Invalid request.");
+    body = parsed;
+  } catch { return error("Invalid request."); }
   if (typeof body.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) return error("Choose a valid date.");
   const parsed = new Date(body.date + "T12:00:00Z");
   if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== body.date) return error("Choose a valid date.");

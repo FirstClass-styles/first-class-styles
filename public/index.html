@@ -48,7 +48,7 @@ h1,h2,h3{line-height:1.1}h1{font-size:clamp(2.8rem,8vw,6.5rem);max-width:900px;m
 .calendar-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.calendar-nav{display:flex;gap:7px}.icon-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}.month-title{font-weight:900}
 .weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekdays div{text-align:center;color:var(--muted);font-size:.72rem;padding:7px 0}
 .day{aspect-ratio:1;border:1px solid transparent;border-radius:11px;background:#211c15;color:var(--text);cursor:pointer;min-width:0}.day:hover{border-color:var(--gold)}.day.muted{opacity:.25;cursor:default}.day.selected{background:var(--gold);color:#17110a;font-weight:900}.day.disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
-.selected-date{margin-top:18px;color:var(--gold2);font-weight:800}.field{display:grid;gap:7px;margin-bottom:15px}label{font-size:.84rem;color:#ddd6ca;font-weight:700}
+.selected-date{margin-top:18px;color:var(--gold2);font-weight:800}.booking-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}.field{display:grid;gap:7px;margin-bottom:15px}label{font-size:.84rem;color:#ddd6ca;font-weight:700}
 input,select,textarea{width:100%;border:1px solid var(--line);background:#0e0c0a;color:var(--text);border-radius:12px;padding:12px 13px;outline:none;min-width:0}input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d7b56d12}textarea{min-height:110px;resize:vertical}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.booking-actions{display:flex;flex-wrap:wrap;gap:10px}.notice{font-size:.8rem;color:var(--muted);margin-top:13px}
 .contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px}.contact-list{display:grid;gap:15px}.contact-item{padding:18px;border:1px solid var(--line);border-radius:16px;background:#120f0c}.contact-item strong{display:block;color:var(--gold2);margin-bottom:3px}
 .map{min-height:420px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#111;display:grid;place-items:center;text-align:center;padding:25px}.map iframe{width:100%;height:420px;border:0;display:block}
@@ -219,13 +219,14 @@ footer{border-top:1px solid var(--line);padding:45px 0 calc(30px + env(safe-area
         <p class="confirmation-ref" id="confirmationReference"></p>
       </div>
       <form id="bookingForm">
+        <div class="booking-honeypot" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <div class="form-grid"><div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div><div class="field"><label for="phone">Phone (include country code)</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 240 555 0123" aria-describedby="phoneHelp" required><p class="notice" id="phoneHelp">Include your country code (for example, +1 for the United States) so the salon can reach you on WhatsApp if needed.</p></div></div>
         <div class="field"><label for="email">Email (optional)</label><input id="email" name="email" type="email" autocomplete="email" aria-describedby="emailHelp"><p class="notice" id="emailHelp">Add your email to receive your booking receipt and appointment updates. If you leave it blank, please contact the salon on WhatsApp for updates.</p></div>
         <div class="field"><label for="service">Service</label><select id="service" name="service" required><option value="">Choose a service</option><option>Closure Sew-In</option><option>Loc Journey</option><option>Loc Refresh</option><option>Quick Weave</option><option>Signature Sew-In with Leave Out</option><option>Signature Shampoo & Blow Dry</option><option>Signature Silk Press</option></select></div>
         <div class="form-grid"><div class="field"><label for="time">Available start time</label><select id="time" name="time" required disabled><option value="">Choose a date first</option><option value="09:00">9:00 AM</option><option value="10:00">10:00 AM</option><option value="11:00">11:00 AM</option><option value="12:00">12:00 PM</option></select><p id="timeAvailabilityMessage" class="availability-message" role="status" aria-live="polite" hidden></p></div></div>
-        <div class="field"><label for="notes">Notes / hair goals</label><textarea id="notes" name="notes" placeholder="Tell us anything helpful before your appointment."></textarea></div>
+        <div class="field"><label for="notes">Notes / hair goals</label><textarea id="notes" name="notes" maxlength="1500" placeholder="Tell us anything helpful before your appointment."></textarea></div>
         <div class="booking-actions"><button class="btn" type="submit">Submit Booking Request →</button><button class="btn secondary" type="button" id="whatsappBtn">Ask via WhatsApp</button></div>
-        <p class="notice">A $25 non-refundable deposit is required. Submitting this form sends a booking request; your appointment is confirmed only after the salon verifies the deposit. The remaining balance is paid in cash at the salon. Appointment times vary by service and are shown in the booking planner. The remaining balance is paid in cash at the salon. Appointment times vary by service and are shown in the booking planner.</p>
+        <p class="notice">A $25 non-refundable deposit is required. Submitting this form sends a booking request; your appointment is confirmed only after the salon verifies the deposit. The remaining balance is paid in cash at the salon. Appointment times vary by service and are shown in the booking planner.</p>
       </form>
     </div>
   </div>
@@ -414,12 +415,12 @@ function getBookingData(){
 function bookingText(d){return "Hello First Class Styles! I would like to ask about an appointment.%0A%0AName: "+encodeURIComponent(d.name)+"%0APhone: "+encodeURIComponent(d.phone)+"%0AService: "+encodeURIComponent(d.service)+"%0ADate: "+encodeURIComponent(d.date)+"%0ATime: "+encodeURIComponent(d.time)+"%0ANote: "+encodeURIComponent(d.notes||"None");}
 document.getElementById("bookingForm").addEventListener("submit",async e=>{
  e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
- const d=getBookingData();if(!selectedDate){toast("Please select an appointment date.");return;}
+ const d=getBookingData();if(document.getElementById("website").value){toast("Unable to submit this booking request.");return;}if(!selectedDate){toast("Please select an appointment date.");return;}
  if(!d.time){toast("Please choose an available start time.");return;}
  if(!isAtLeast24Hours(d.date,d.time)){toast("Appointments must be booked at least 24 hours ahead.");refreshTimes();return;}
  const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent="Saving request…";
  try{
-  const response=await fetch("/api/bookings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});
+  const response=await fetch("/api/bookings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...d,website:document.getElementById("website").value})});
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||"Unable to save booking.");
   const confirmation=document.getElementById("bookingConfirmation");
@@ -432,6 +433,7 @@ document.getElementById("bookingForm").addEventListener("submit",async e=>{
   const message="Hello First Class Styles! I submitted an appointment request and am sending my $25 deposit payment confirmation.\n\nName: "+d.name+"\nPhone: "+d.phone+"\nService: "+d.service+"\nAppointment date: "+prettyDate+"\nAppointment time: "+prettyTime+"\nPayment method: ";
   whatsapp.href="https://wa.me/"+BUSINESS_WHATSAPP+"?text="+encodeURIComponent(message);
   reference.textContent="Appointment request received — NOT YET CONFIRMED. Your selected time is temporarily reserved while the salon verifies your $25 deposit. Your appointment is confirmed only after the salon verifies the deposit. Use the payment details above and send your payment confirmation by WhatsApp.";
+  if(result.email_notifications==="partial_failure")reference.textContent+=" Email notifications may not have been delivered; please contact the salon directly on WhatsApp to ensure they received your request.";
   confirmation.classList.add("show");
   confirmation.scrollIntoView({behavior:"smooth",block:"center"});
   form.reset();selectedDate=null;selectedEl.textContent="Select an available date.";timeSelect.innerHTML='<option value="">Choose a date first</option>';
