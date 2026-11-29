@@ -192,6 +192,7 @@ export default function AdminPage() {
               <a href="#calendar" className="rounded-full border border-[#d7b56d]/30 px-4 py-2 text-xs font-medium text-[#f5dc9d] transition hover:bg-[#d7b56d]/10">Calendar</a>
               <a href="#appointments" className="rounded-full border border-[#d7b56d]/30 px-4 py-2 text-xs font-medium text-[#f5dc9d] transition hover:bg-[#d7b56d]/10">Appointments</a>
             </nav>
+            <p className="mb-4 text-xs leading-5 text-[#aaa49a]">Dashboard totals and client insights reflect appointment records currently loaded. Load older appointments below to include more booking history.</p>
             <section id="overview" aria-label="Appointment overview" className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-5"><p className="text-sm text-[#aaa49a]">Appointments loaded</p><p className="mt-2 text-3xl font-semibold">{appointments.length}</p></div>
               <div className="rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-5"><p className="text-sm text-[#aaa49a]">Today's appointments</p><p className="mt-2 text-3xl font-semibold">{todayCount}</p></div>
