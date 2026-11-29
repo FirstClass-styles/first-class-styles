@@ -87,7 +87,14 @@ export default function AdminPage() {
 
   async function act(id: string, action: string) {
     const labels: Record<string, string> = { verify_deposit: "Deposit verified and appointment confirmed.", reject_deposit: "Deposit marked as not verified.", cancel: "Appointment cancelled.", cancel_test: "Test appointment cancelled, marked as test, and customer email suppressed.", mark_test: "Cancelled appointment marked as a test record." };
-    if ((action === "cancel" || action === "cancel_test") && !window.confirm(action === "cancel_test" ? "Cancel this fake/test appointment, mark it as a test record, release the time, and suppress cancellation email? Use ONLY for appointments you know are fake." : "Cancel this appointment and release the time? A verified $25 deposit remains non-refundable.")) return;
+    if (action === "cancel_test") {
+      if (!window.confirm("TEST-ONLY ACTION: Cancel this fake appointment, mark it as a test record, release the time, and suppress customer email? Never use this for a real customer booking.")) return;
+      const confirmation = window.prompt('To confirm this is a fake appointment, type TEST RECORD exactly:');
+      if (confirmation !== "TEST RECORD") {
+        setError("Test cancellation was not completed. The appointment was left unchanged.");
+        return;
+      }
+    } else if (action === "cancel" && !window.confirm("Cancel this appointment and release the time? A verified $25 deposit remains non-refundable.")) return;
     if (action === "delete" && !window.confirm("Permanently delete this record? Use only for fake/test appointments. This cannot be undone.")) return;
     setBusy(id); setError(""); setNotice("");
     try {
