@@ -191,7 +191,11 @@ export async function PATCH(request: NextRequest) {
       ...(body.action === "verify_deposit" || body.action === "reject_deposit"
         ? { status: "eq.pending_payment", deposit_status: "eq.pending" }
         : body.action === "cancel" || body.action === "cancel_test"
-          ? { status: "eq." + previous.status, deposit_status: "eq." + previous.deposit_status }
+          ? {
+              status: "eq." + previous.status,
+              deposit_status: "eq." + previous.deposit_status,
+              customer_notes: previous.customer_notes === null ? "is.null" : "eq." + previous.customer_notes,
+            }
           : body.action === "mark_test"
             ? {
                 status: "eq.cancelled",
@@ -209,7 +213,7 @@ export async function PATCH(request: NextRequest) {
       return replyError("The appointment could not be updated.", 503);
     }
     const rows = await response.json();
-    if (!Array.isArray(rows) || rows.length === 0) return replyError("Appointment not found.", 404);
+    if (!Array.isArray(rows) || rows.length === 0) return replyError("This appointment changed while the action was being processed. Refresh the dashboard and try again.", 409);
 
     const changed = previous.status !== rows[0].status || previous.deposit_status !== rows[0].deposit_status;
     let emailNotification: "sent" | "failed" | "not_applicable" = "not_applicable";
