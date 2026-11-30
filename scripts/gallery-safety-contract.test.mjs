@@ -42,10 +42,17 @@ test("gallery metadata updates are authenticated, bounded, and field allow-liste
   assert.match(api, /update\.is_active = body\.is_active/);
 });
 
-test("public gallery API only returns active gallery items", () => {
-  assert.match(publicApi, /export \{ GET \}/);
-  assert.match(api, /is_active: "eq\.true"/);
+test("owner gallery API requires a session and includes archived items for restore", () => {
+  assert.match(api, /export async function GET\(request: NextRequest\)[\s\S]*?if \(!validAdminSession\(request\)\)/);
+  assert.doesNotMatch(api, /is_active: "eq\.true"/);
+  assert.match(api, /is_active\.desc/);
   assert.match(api, /Cache-Control/);
+});
+
+test("public gallery endpoint independently returns active items only", () => {
+  assert.match(publicApi, /export async function GET\(\)/);
+  assert.match(publicApi, /is_active: "eq\.true"/);
+  assert.match(publicApi, /Cache-Control/);
 });
 
 test("gallery migration restricts database writes and public storage access to reads", () => {
