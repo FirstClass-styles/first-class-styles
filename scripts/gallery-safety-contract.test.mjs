@@ -58,6 +58,8 @@ test("public gallery endpoint independently returns active items only", () => {
 test("gallery migration restricts database writes and public storage access to reads", () => {
   assert.match(migration, /alter table public\.salon_gallery_items enable row level security/);
   assert.match(migration, /revoke all on public\.salon_gallery_items from anon, authenticated/);
+  assert.match(migration, /grant select on public\.salon_gallery_items to anon, authenticated/);
+  assert.match(migration, /using \(is_active = true\)/);
   assert.match(migration, /grant all on public\.salon_gallery_items to service_role/);
   assert.match(migration, /for select\s+to anon, authenticated/);
   assert.doesNotMatch(migration, /for insert\s+to anon|for update\s+to anon|for delete\s+to anon/i);
