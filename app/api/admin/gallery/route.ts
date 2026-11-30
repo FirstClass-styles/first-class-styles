@@ -115,10 +115,19 @@ export async function PATCH(request: NextRequest) {
   if (!Object.keys(update).length) return fail("No gallery changes were provided.");
   update.updated_at = new Date().toISOString();
   try {
-    const q = new URLSearchParams({ id: "eq." + body.id, select: "id,storage_path,title,alt_text,sort_order,is_featured,is_active,created_at,updated_at" });
+    const q = new URLSearchParams({ id: "eq." + body.id, select: "id,storage_path,source_url,title,alt_text,sort_order,is_featured,is_active,created_at,updated_at" });
+    if (update.is_featured === true) {
+      const featured = await db("rpc/set_salon_gallery_featured", { method: "POST", body: JSON.stringify({ p_id: body.id }) });
+      if (!featured.ok) return fail("The featured cover could not be changed. Confirm the gallery migration is installed.", 503);
+      const refreshed = await db("salon_gallery_items?" + q.toString());
+      if (!refreshed.ok) return fail("The featured cover was changed, but the gallery could not refresh.", 503);
+      const rows = await refreshed.json() as GalleryItem[];
+      if (!rows.length) return fail("Gallery image not found.", 404);
+      return NextResponse.json({ success: true, item: shape(rows[0]) }, { headers: { "Cache-Control": "no-store" } });
+    }
     const response = await db("salon_gallery_items?" + q.toString(), { method: "PATCH", body: JSON.stringify(update) });
     if (!response.ok) {
-      const message = update.is_featured === true ? "Only one active photo can be featured. Unfeature the current cover first." : "The gallery update could not be saved.";
+      const message = "The gallery update could not be saved.";
       return fail(message, response.status === 409 ? 409 : 503);
     }
     const rows = await response.json() as GalleryItem[];
