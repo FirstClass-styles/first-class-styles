@@ -54,3 +54,30 @@ values
   (null, '/gallery-curly-style.jpg', 'Curly Style', 'Curly hairstyle', 40, false),
   (null, '/gallery-long-layers.jpg', 'Long Layers', 'Long layered hairstyle', 50, false)
 on conflict do nothing;
+
+
+-- Switch the featured cover in one database transaction so the owner never
+-- has to manually remove the old cover before selecting the new one.
+create or replace function public.set_salon_gallery_featured(p_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.salon_gallery_items
+  set is_featured = false, updated_at = now()
+  where is_active = true and is_featured = true and id <> p_id;
+
+  update public.salon_gallery_items
+  set is_featured = true, updated_at = now()
+  where id = p_id and is_active = true;
+
+  if not found then
+    raise exception 'Active gallery image not found';
+  end if;
+end;
+$$;
+
+revoke all on function public.set_salon_gallery_featured(uuid) from public, anon, authenticated;
+grant execute on function public.set_salon_gallery_featured(uuid) to service_role;
