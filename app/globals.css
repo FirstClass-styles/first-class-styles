@@ -221,12 +221,6 @@
   border-color: #d9aeb8 !important;
   box-shadow: 0 0 0 3px rgba(217,174,184,.12);
 }
-.salon-admin section .bg-\\[\\#0e0c0a\\] {
-  background: linear-gradient(145deg, rgba(35,27,28,.98), rgba(19,16,16,.98)) !important;
-}
-.salon-admin section .bg-\\[\\#17130f\\] {
-  background: linear-gradient(145deg, rgba(37,29,29,.97), rgba(23,18,19,.97)) !important;
-}
 .salon-admin section[id="overview"] > div {
   background: linear-gradient(145deg, rgba(40,30,31,.96), rgba(23,18,19,.98)) !important;
   border-color: rgba(220,179,184,.25) !important;
