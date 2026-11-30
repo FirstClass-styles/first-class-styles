@@ -31,6 +31,25 @@ const galleryPhotos = [
 const money = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value || 0);
 const dateTime = (value: string) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 
+async function optimizeGalleryImage(file: File): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) { bitmap.close(); return file; }
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.82));
+    if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp", lastModified: Date.now() });
+  } catch {
+    return file;
+  }
+}
+
 export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [signedIn, setSignedIn] = useState(false);
@@ -79,6 +98,8 @@ export default function AdminPage() {
 
   async function uploadGallery(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
+    const selectedFile = data.get("file");
+    if (selectedFile instanceof File) data.set("file", await optimizeGalleryImage(selectedFile), selectedFile.name.replace(/\.[^.]+$/, "") + ".webp");
     setGalleryBusy("upload"); setGalleryError("");
     try {
       const response = await fetch("/api/admin/gallery", { method: "POST", body: data });
@@ -324,7 +345,7 @@ export default function AdminPage() {
             <section id="gallery" aria-label="Salon gallery" className="mt-6 rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h2 className="text-xl font-semibold">Salon gallery</h2><p className="mt-1 text-sm text-[#aaa49a]">Upload and manage the photos shown on the public salon website.</p></div><span className="rounded-full border border-[#d7b56d]/30 px-3 py-1 text-xs text-[#f5dc9d]">{galleryItems.filter((item) => item.is_active).length} published · {galleryItems.filter((item) => !item.is_active).length} archived</span></div>
               <form onSubmit={uploadGallery} className="mb-5 grid gap-3 rounded-xl border border-[#d7b56d]/20 bg-[#0e0c0a] p-4 sm:grid-cols-2">
-                <div className="sm:col-span-2"><h3 className="font-semibold text-[#f5dc9d]">Add a new salon photo</h3><p className="mt-1 text-xs text-[#aaa49a]">JPG, PNG or WebP · maximum 8 MB. Choose clear, client-approved salon work.</p></div>
+                <div className="sm:col-span-2"><h3 className="font-semibold text-[#f5dc9d]">Add a new salon photo</h3><p className="mt-1 text-xs text-[#aaa49a]">JPG, PNG or WebP · automatically resized to 1,920 px and compressed when supported (8 MB upload limit). Choose clear, client-approved salon work.</p></div>
                 <label className="text-xs text-[#c1b9ad]">Photo title<input name="title" required maxLength={80} placeholder="e.g. Signature silk press" className="mt-1 w-full rounded-lg border border-[#d7b56d]/25 bg-[#080706] px-3 py-3 text-sm text-[#faf8f3]" /></label>
                 <label className="text-xs text-[#c1b9ad]">Image description<input name="alt_text" required maxLength={180} placeholder="Describe the hairstyle for visitors" className="mt-1 w-full rounded-lg border border-[#d7b56d]/25 bg-[#080706] px-3 py-3 text-sm text-[#faf8f3]" /></label>
                 <label className="text-xs text-[#c1b9ad] sm:col-span-2">Choose photo<input name="file" type="file" required accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full rounded-lg border border-[#d7b56d]/25 bg-[#080706] p-3 text-sm" /></label>
