@@ -495,7 +495,7 @@ document.getElementById("year").textContent=new Date().getFullYear();
      const response=await fetch('/api/gallery',{cache:'no-store'});
      if(response.ok){
        const data=await response.json();
-       if(Array.isArray(data.items)&&data.items.length){
+       if(Array.isArray(data.items)){
          gallery.replaceChildren();
          data.items.forEach(item=>{
            if(!item||typeof item.url!=='string'||typeof item.title!=='string')return;
