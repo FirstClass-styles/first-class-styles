@@ -96,7 +96,7 @@ export default function AdminPage() {
       setError(message);
       if (message.toLowerCase().includes("sign in")) setSignedIn(false);
     } finally { setLoading(false); }
-  }, []);
+  }, [loadGallery]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -109,7 +109,7 @@ export default function AdminPage() {
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedGalleryIndex]);
+  }, [selectedGalleryIndex, visibleGallery.length]);
 
 
 
@@ -340,10 +340,10 @@ export default function AdminPage() {
               <p className="mt-3 text-xs text-[#aaa49a]">Changes publish to the public gallery after the gallery database migration is installed. Photos are archived rather than permanently deleted.</p>
               {selectedGalleryIndex !== null && <div role="dialog" aria-modal="true" aria-label="Salon gallery image viewer" onClick={() => setSelectedGalleryIndex(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-3 sm:p-6">
                 <button type="button" aria-label="Close gallery viewer" onClick={() => setSelectedGalleryIndex(null)} className="absolute right-4 top-4 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f] px-4 py-3 text-sm text-[#f5dc9d]">✕ Close</button>
-                <button type="button" aria-label="Previous gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current - 1 + galleryPhotos.length) % galleryPhotos.length); }} className="absolute left-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:left-6">‹</button>
+                <button type="button" aria-label="Previous gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current - 1 + visibleGallery.length) % visibleGallery.length); }} className="absolute left-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:left-6">‹</button>
                 <div onClick={(event) => event.stopPropagation()} className="flex max-h-[88vh] max-w-5xl flex-col items-center">
                   <img src={(visibleGallery[selectedGalleryIndex] || {url:"",title:"",alt_text:""}).url} alt={(visibleGallery[selectedGalleryIndex] || {title:"",alt_text:""}).alt_text + " enlarged"} className="max-h-[78vh] max-w-full rounded-xl object-contain" />
-                  <p className="mt-3 text-sm text-[#f5dc9d]">{(galleryItems.filter((item) => item.is_active)[selectedGalleryIndex] || {title:galleryPhotos[selectedGalleryIndex][0]}).title} · {selectedGalleryIndex + 1} of {visibleGallery.length}</p>
+                  <p className="mt-3 text-sm text-[#f5dc9d]">{(visibleGallery[selectedGalleryIndex] || {title:""}).title} · {selectedGalleryIndex + 1} of {visibleGallery.length}</p>
                 </div>
                 <button type="button" aria-label="Next gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current + 1) % visibleGallery.length); }} className="absolute right-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:right-6">›</button>
               </div>}
