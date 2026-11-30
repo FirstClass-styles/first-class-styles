@@ -11,7 +11,7 @@ const BUCKET = "salon-gallery";
 const MAX_BYTES = 8 * 1024 * 1024;
 
 type GalleryItem = {
-  id: string; storage_path: string; title: string; alt_text: string;
+  id: string; storage_path: string | null; source_url?: string | null; title: string; alt_text: string;
   sort_order: number; is_featured: boolean; is_active: boolean;
   created_at: string; updated_at: string;
 };
@@ -43,12 +43,12 @@ function imageType(bytes: Uint8Array): "image/jpeg" | "image/png" | "image/webp"
   return null;
 }
 function shape(row: GalleryItem) {
-  return { id: row.id, title: row.title, alt_text: row.alt_text, sort_order: row.sort_order, is_featured: row.is_featured, is_active: row.is_active, created_at: row.created_at, url: publicUrl(row.storage_path) };
+  return { id: row.id, title: row.title, alt_text: row.alt_text, sort_order: row.sort_order, is_featured: row.is_featured, is_active: row.is_active, created_at: row.created_at, url: row.source_url || (row.storage_path ? publicUrl(row.storage_path) : "") };
 }
 
 export async function GET() {
   try {
-    const q = new URLSearchParams({ select: "id,storage_path,title,alt_text,sort_order,is_featured,is_active,created_at,updated_at", is_active: "eq.true", order: "sort_order.asc,created_at.asc" });
+    const q = new URLSearchParams({ select: "id,storage_path,source_url,title,alt_text,sort_order,is_featured,is_active,created_at,updated_at", is_active: "eq.true", order: "sort_order.asc,created_at.asc" });
     const response = await db("salon_gallery_items?" + q.toString());
     if (!response.ok) return fail("The salon gallery is being prepared. Please try again later.", 503);
     const rows = await response.json() as GalleryItem[];
