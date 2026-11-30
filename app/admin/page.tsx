@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminCalendar from "@/components/admin-calendar";
 
+type GalleryItem = { id: string; title: string; alt_text: string; sort_order: number; is_featured: boolean; is_active: boolean; url: string };
+
 type Appointment = {
   id: string;
   customer_name: string;
@@ -43,6 +45,39 @@ export default function AdminPage() {
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(null);
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
+  const [galleryError, setGalleryError] = useState("");
+  const [galleryBusy, setGalleryBusy] = useState("");
+
+  const loadGallery = useCallback(async () => {
+    try {
+      const response = await fetch("/api/admin/gallery", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Gallery manager is not ready.");
+      setGalleryItems(data.items || []); setGalleryError("");
+    } catch (e) { setGalleryError(e instanceof Error ? e.message : "Gallery manager is not ready."); }
+  }, []);
+
+  async function updateGallery(id: string, changes: Partial<Pick<GalleryItem, "title" | "alt_text" | "sort_order" | "is_featured" | "is_active">>) {
+    setGalleryBusy(id); setGalleryError("");
+    try {
+      const response = await fetch("/api/admin/gallery", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, ...changes }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || "Gallery update failed.");
+      await loadGallery(); setNotice("Gallery changes saved.");
+    } catch (e) { setGalleryError(e instanceof Error ? e.message : "Gallery update failed."); }
+    finally { setGalleryBusy(""); }
+  }
+
+  async function uploadGallery(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
+    setGalleryBusy("upload"); setGalleryError("");
+    try {
+      const response = await fetch("/api/admin/gallery", { method: "POST", body: data });
+      const result = await response.json(); if (!response.ok) throw new Error(result.error || "Photo upload failed.");
+      form.reset(); await loadGallery(); setNotice("Photo uploaded to the salon gallery.");
+    } catch (e) { setGalleryError(e instanceof Error ? e.message : "Photo upload failed."); }
+    finally { setGalleryBusy(""); }
+  }
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -54,6 +89,7 @@ export default function AdminPage() {
       setHasMore(Boolean(data.hasMore));
       setNextOffset(Number(data.offset || 0) + (data.appointments || []).length);
       setSignedIn(true);
+      void loadGallery();
     } catch (e) {
       const message = e instanceof Error ? e.message : "Could not load appointments.";
       setError(message);
@@ -277,22 +313,36 @@ export default function AdminPage() {
             </section>
 
             <section id="gallery" aria-label="Salon gallery" className="mt-6 rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h2 className="text-xl font-semibold">Salon gallery</h2><p className="mt-1 text-sm text-[#aaa49a]">Current public portfolio images used on the salon website.</p></div><span className="rounded-full border border-[#d7b56d]/30 px-3 py-1 text-xs text-[#f5dc9d]">5 published images</span></div>
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h2 className="text-xl font-semibold">Salon gallery</h2><p className="mt-1 text-sm text-[#aaa49a]">Upload and manage the photos shown on the public salon website.</p></div><span className="rounded-full border border-[#d7b56d]/30 px-3 py-1 text-xs text-[#f5dc9d]">{galleryItems.filter((item) => item.is_active).length} published · {galleryItems.filter((item) => !item.is_active).length} archived</span></div>
+              <form onSubmit={uploadGallery} className="mb-5 grid gap-3 rounded-xl border border-[#d7b56d]/20 bg-[#0e0c0a] p-4 sm:grid-cols-2">
+                <div className="sm:col-span-2"><h3 className="font-semibold text-[#f5dc9d]">Add a new salon photo</h3><p className="mt-1 text-xs text-[#aaa49a]">JPG, PNG or WebP · maximum 8 MB. Choose clear, client-approved salon work.</p></div>
+                <label className="text-xs text-[#c1b9ad]">Photo title<input name="title" required maxLength={80} placeholder="e.g. Signature silk press" className="mt-1 w-full rounded-lg border border-[#d7b56d]/25 bg-[#080706] px-3 py-3 text-sm text-[#faf8f3]" /></label>
+                <label className="text-xs text-[#c1b9ad]">Image description<input name="alt_text" required maxLength={180} placeholder="Describe the hairstyle for visitors" className="mt-1 w-full rounded-lg border border-[#d7b56d]/25 bg-[#080706] px-3 py-3 text-sm text-[#faf8f3]" /></label>
+                <label className="text-xs text-[#c1b9ad] sm:col-span-2">Choose photo<input name="file" type="file" required accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full rounded-lg border border-[#d7b56d]/25 bg-[#080706] p-3 text-sm" /></label>
+                <button disabled={galleryBusy === "upload"} className="min-h-11 rounded-lg bg-[#d7b56d] px-4 py-3 text-sm font-bold text-[#17110a] disabled:opacity-50 sm:col-span-2">{galleryBusy === "upload" ? "Uploading photo…" : "Upload photo"}</button>
+              </form>
+              {galleryError && <p role="alert" className="mb-4 rounded-lg border border-amber-500/30 bg-amber-950/20 p-3 text-sm text-amber-200">{galleryError}</p>}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                {galleryPhotos.map(([label,src], index) => <figure key={src} className="overflow-hidden rounded-xl border border-white/10 bg-[#0e0c0a]">
-                  <button type="button" onClick={() => setSelectedGalleryIndex(index)} aria-label={"Open larger view of " + label} className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b56d]">
-                    <img src={src} alt={label + " salon hairstyle"} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-300 hover:scale-[1.03]" />
-                    <figcaption className="p-2 text-xs text-[#ddd6ca]">{label}<span className="ml-2 text-[#d7b56d]">· Tap to enlarge</span></figcaption>
+                {(galleryItems.length ? galleryItems.filter((item) => item.is_active) : galleryPhotos.map(([title,url], index) => ({ id: "legacy-"+index, title, alt_text: title, sort_order: index*10, is_featured: false, is_active: true, url }))).map((item, index, visible) => <figure key={item.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#0e0c0a]">
+                  <button type="button" onClick={() => setSelectedGalleryIndex(index)} aria-label={"Open larger view of " + item.title} className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b56d]">
+                    <img src={item.url} alt={item.alt_text} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-300 hover:scale-[1.03]" />
+                    <figcaption className="p-2 text-xs text-[#ddd6ca]">{item.title}{item.is_featured && <span className="ml-2 text-[#f5dc9d]">· Featured</span>}</figcaption>
                   </button>
+                  {galleryItems.length > 0 && <div className="space-y-2 border-t border-white/10 p-2">
+                    <div className="flex gap-1"><button type="button" disabled={galleryBusy===item.id || index===0} onClick={() => void updateGallery(item.id,{sort_order:Math.max(0,item.sort_order-15)})} className="flex-1 rounded border border-white/10 px-2 py-2 text-xs disabled:opacity-30">Move up</button><button type="button" disabled={galleryBusy===item.id || index===visible.length-1} onClick={() => void updateGallery(item.id,{sort_order:item.sort_order+15})} className="flex-1 rounded border border-white/10 px-2 py-2 text-xs disabled:opacity-30">Move down</button></div>
+                    <button type="button" disabled={galleryBusy===item.id} onClick={() => void updateGallery(item.id,{is_featured:!item.is_featured})} className="w-full rounded border border-[#d7b56d]/30 px-2 py-2 text-xs text-[#f5dc9d] disabled:opacity-40">{item.is_featured ? "Remove featured cover" : "Set as featured cover"}</button>
+                    <button type="button" disabled={galleryBusy===item.id} onClick={() => void updateGallery(item.id,{is_active:false})} className="w-full rounded border border-red-500/30 px-2 py-2 text-xs text-red-200 disabled:opacity-40">Archive photo</button>
+                  </div>}
                 </figure>)}
               </div>
-              <p className="mt-3 text-xs text-[#aaa49a]">Tap any gallery image to view it larger. Gallery uploads and removal controls will be added with secure storage integration.</p>
+              {galleryItems.some((item) => !item.is_active) && <div className="mt-5 rounded-xl border border-white/10 p-3"><h3 className="mb-2 text-sm font-semibold">Archived photos</h3><div className="space-y-2">{galleryItems.filter((item) => !item.is_active).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 text-sm"><span className="truncate">{item.title}</span><button type="button" disabled={galleryBusy===item.id} onClick={() => void updateGallery(item.id,{is_active:true})} className="rounded border border-[#d7b56d]/30 px-3 py-2 text-xs text-[#f5dc9d]">Restore</button></div>)}</div></div>}
+              <p className="mt-3 text-xs text-[#aaa49a]">Changes publish to the public gallery after the gallery database migration is installed. Photos are archived rather than permanently deleted.</p>
               {selectedGalleryIndex !== null && <div role="dialog" aria-modal="true" aria-label="Salon gallery image viewer" onClick={() => setSelectedGalleryIndex(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-3 sm:p-6">
                 <button type="button" aria-label="Close gallery viewer" onClick={() => setSelectedGalleryIndex(null)} className="absolute right-4 top-4 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f] px-4 py-3 text-sm text-[#f5dc9d]">✕ Close</button>
                 <button type="button" aria-label="Previous gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current - 1 + galleryPhotos.length) % galleryPhotos.length); }} className="absolute left-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:left-6">‹</button>
                 <div onClick={(event) => event.stopPropagation()} className="flex max-h-[88vh] max-w-5xl flex-col items-center">
-                  <img src={galleryPhotos[selectedGalleryIndex][1]} alt={galleryPhotos[selectedGalleryIndex][0] + " salon hairstyle, enlarged"} className="max-h-[78vh] max-w-full rounded-xl object-contain" />
-                  <p className="mt-3 text-sm text-[#f5dc9d]">{galleryPhotos[selectedGalleryIndex][0]} · {selectedGalleryIndex + 1} of {galleryPhotos.length}</p>
+                  <img src={(galleryItems.filter((item) => item.is_active)[selectedGalleryIndex] || {url:galleryPhotos[selectedGalleryIndex][1],title:galleryPhotos[selectedGalleryIndex][0],alt_text:galleryPhotos[selectedGalleryIndex][0]}).url} alt={(galleryItems.filter((item) => item.is_active)[selectedGalleryIndex] || {title:galleryPhotos[selectedGalleryIndex][0],alt_text:galleryPhotos[selectedGalleryIndex][0]}).alt_text + " enlarged"} className="max-h-[78vh] max-w-full rounded-xl object-contain" />
+                  <p className="mt-3 text-sm text-[#f5dc9d]">{(galleryItems.filter((item) => item.is_active)[selectedGalleryIndex] || {title:galleryPhotos[selectedGalleryIndex][0]}).title} · {selectedGalleryIndex + 1} of {(galleryItems.length ? galleryItems.filter((item) => item.is_active) : galleryPhotos).length}</p>
                 </div>
                 <button type="button" aria-label="Next gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current + 1) % galleryPhotos.length); }} className="absolute right-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:right-6">›</button>
               </div>}
