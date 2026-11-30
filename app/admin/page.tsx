@@ -69,6 +69,14 @@ export default function AdminPage() {
     finally { setGalleryBusy(""); }
   }
 
+  async function editGallery(item: GalleryItem) {
+    const title = window.prompt("Edit photo title:", item.title);
+    if (title === null) return;
+    const altText = window.prompt("Edit image description for accessibility:", item.alt_text);
+    if (altText === null) return;
+    await updateGallery(item.id, { title, alt_text: altText });
+  }
+
   async function uploadGallery(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
     setGalleryBusy("upload"); setGalleryError("");
