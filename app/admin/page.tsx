@@ -65,16 +65,17 @@ export default function AdminPage() {
   const [search, setSearch] = useState("");
   const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(null);
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
+  const [galleryLoaded, setGalleryLoaded] = useState(false);
   const [galleryError, setGalleryError] = useState("");
   const [galleryBusy, setGalleryBusy] = useState("");
-  const visibleGallery = galleryItems.length ? galleryItems.filter((item) => item.is_active) : galleryPhotos.map(([title,url], index) => ({ id: "legacy-"+index, title, alt_text: title, sort_order: index*10, is_featured: false, is_active: true, url }));
+  const visibleGallery = galleryLoaded ? galleryItems.filter((item) => item.is_active) : galleryPhotos.map(([title,url], index) => ({ id: "legacy-"+index, title, alt_text: title, sort_order: index*10, is_featured: false, is_active: true, url }));
 
   const loadGallery = useCallback(async () => {
     try {
       const response = await fetch("/api/admin/gallery", { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Gallery manager is not ready.");
-      setGalleryItems(data.items || []); setGalleryError("");
+      setGalleryItems(data.items || []); setGalleryLoaded(true); setGalleryError("");
     } catch (e) { setGalleryError(e instanceof Error ? e.message : "Gallery manager is not ready."); }
   }, []);
 
@@ -353,7 +354,7 @@ export default function AdminPage() {
               </form>
               {galleryError && <p role="alert" className="mb-4 rounded-lg border border-amber-500/30 bg-amber-950/20 p-3 text-sm text-amber-200">{galleryError}</p>}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                {(galleryItems.length ? galleryItems.filter((item) => item.is_active) : galleryPhotos.map(([title,url], index) => ({ id: "legacy-"+index, title, alt_text: title, sort_order: index*10, is_featured: false, is_active: true, url }))).map((item, index, visible) => <figure key={item.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#0e0c0a]">
+                {(galleryLoaded ? galleryItems.filter((item) => item.is_active) : galleryPhotos.map(([title,url], index) => ({ id: "legacy-"+index, title, alt_text: title, sort_order: index*10, is_featured: false, is_active: true, url }))).map((item, index, visible) => <figure key={item.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#0e0c0a]">
                   <button type="button" onClick={() => setSelectedGalleryIndex(index)} aria-label={"Open larger view of " + item.title} className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b56d]">
                     <img src={item.url} alt={item.alt_text} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-300 hover:scale-[1.03]" />
                     <figcaption className="p-2 text-xs text-[#ddd6ca]">{item.title}{item.is_featured && <span className="ml-2 text-[#f5dc9d]">· Featured</span>}</figcaption>
