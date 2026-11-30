@@ -11,7 +11,8 @@ set public = excluded.public,
 
 create table if not exists public.salon_gallery_items (
   id uuid primary key default gen_random_uuid(),
-  storage_path text not null unique,
+  storage_path text unique,
+  source_url text,
   title text not null check (char_length(title) between 1 and 80),
   alt_text text not null check (char_length(alt_text) between 1 and 180),
   sort_order integer not null default 0 check (sort_order between 0 and 10000),
@@ -40,3 +41,14 @@ using (bucket_id = 'salon-gallery');
 
 -- No client insert/update/delete policies are created. All writes go through
 -- the authenticated server route using the Supabase service-role secret.
+
+-- Bring the five existing portfolio photos into the manager without moving or
+-- deleting their current public files. New uploads use private server writes.
+insert into public.salon_gallery_items (storage_path, source_url, title, alt_text, sort_order, is_featured)
+values
+  (null, '/gallery-straight-and-curls.jpg', 'Straight & Curls', 'Straight hairstyle with curls', 10, true),
+  (null, '/gallery-twist-style.jpg', 'Twist Style', 'Twist hairstyle', 20, false),
+  (null, '/gallery-blonde-waves.jpg', 'Blonde Waves', 'Blonde waves hairstyle', 30, false),
+  (null, '/gallery-curly-style.jpg', 'Curly Style', 'Curly hairstyle', 40, false),
+  (null, '/gallery-long-layers.jpg', 'Long Layers', 'Long layered hairstyle', 50, false)
+on conflict do nothing;
