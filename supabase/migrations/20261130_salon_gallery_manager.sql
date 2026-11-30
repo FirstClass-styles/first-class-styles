@@ -3,7 +3,7 @@
 create extension if not exists pgcrypto;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('salon-gallery', 'salon-gallery', true, 8388608, array['image/jpeg','image/png','image/webp'])
+values ('salon-gallery', 'salon-gallery', true, 4194304, array['image/jpeg','image/png','image/webp'])
 on conflict (id) do update
 set public = excluded.public,
     file_size_limit = excluded.file_size_limit,
