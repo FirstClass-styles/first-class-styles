@@ -191,7 +191,7 @@ export default function AdminPage() {
 
 
   return (
-    <main className="min-h-screen bg-[#080706] px-4 py-8 text-[#faf8f3] sm:px-6">
+    <main className="salon-admin min-h-screen bg-[#080706] px-4 py-8 text-[#faf8f3] sm:px-6">
       <div className="mx-auto max-w-6xl">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#d7b56d]/25 pb-6">
           <div className="flex items-center gap-3"><div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#d7b56d]/40 bg-[#d7b56d]/10 text-xl text-[#f5dc9d]">✦</div><div><p className="text-[10px] font-bold uppercase tracking-[.28em] text-[#d7b56d]">First Class Styles · Salon & Hair Spa</p><h1 className="mt-1 text-2xl font-semibold sm:text-3xl">Command Center</h1><p className="mt-1 text-xs text-[#aaa49a]">Private salon operations · Suitland, Maryland</p></div></div>
