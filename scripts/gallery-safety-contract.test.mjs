@@ -68,5 +68,6 @@ test("owner gallery manager includes upload, editing, ordering, featured cover, 
 test("public website fetches managed gallery but retains static portfolio fallback", () => {
   assert.match(publicPage, /fetch\('\/api\/gallery'/);
   assert.match(publicPage, /Keep the built-in portfolio visible/);
+  assert.match(publicPage, /if\(Array\.isArray\(data\.items\)\)\{/);
   assert.match(publicPage, /gallery\.replaceChildren\(\)/);
 });
