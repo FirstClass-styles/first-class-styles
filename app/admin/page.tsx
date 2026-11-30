@@ -66,7 +66,7 @@ export default function AdminPage() {
       const older = (data.appointments || []).filter((item: Appointment) => !existing.has(item.id));
       setAppointments((current) => [...current, ...older]);
       setHasMore(Boolean(data.hasMore));
-      setNextOffset(Number(data.offset || nextOffset) + (data.appointments || []).length);
+      setNextOffset(Number(data.offset || nextOffset) + Math.min(Number(data.pageSize || 200), (data.appointments || []).length));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load older appointments.");
     } finally {
