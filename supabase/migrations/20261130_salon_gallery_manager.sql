@@ -34,6 +34,13 @@ on public.salon_gallery_items (is_active, sort_order, created_at);
 alter table public.salon_gallery_items enable row level security;
 revoke all on public.salon_gallery_items from anon, authenticated;
 grant all on public.salon_gallery_items to service_role;
+-- Public website endpoint reads only active gallery records with the publishable key.
+grant select on public.salon_gallery_items to anon, authenticated;
+drop policy if exists "Public can view active salon gallery metadata" on public.salon_gallery_items;
+create policy "Public can view active salon gallery metadata"
+on public.salon_gallery_items for select
+to anon, authenticated
+using (is_active = true);
 
 drop policy if exists "Public can view salon gallery images" on storage.objects;
 create policy "Public can view salon gallery images"
