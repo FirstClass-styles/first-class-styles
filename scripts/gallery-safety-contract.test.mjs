@@ -55,7 +55,7 @@ test("gallery migration restricts database writes and public storage access to r
 
 test("owner gallery manager includes upload, editing, ordering, featured cover, archive, and restore", () => {
   assert.match(adminPage, /onSubmit=\{uploadGallery\}/);
-  assert.match(adminPage, /editGallery\(item\)/);
+  assert.match(adminPage, /onClick=\{\(\) => void editGallery\(item\)\}/);
   assert.match(adminPage, /Move up/);
   assert.match(adminPage, /Move down/);
   assert.match(adminPage, /Set as featured cover/);
