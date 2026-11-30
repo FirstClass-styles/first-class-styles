@@ -101,8 +101,10 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   if (!sameOrigin(request)) return fail("Request origin could not be verified.", 403);
   if (!validAdminSession(request)) return fail("Your admin session has expired. Please sign in again.", 401);
+  const declaredSize = Number(request.headers.get("content-length") || "0");
+  if (declaredSize > 2048) return fail("Request is too large.", 413);
   let body: { id?: string; title?: string; alt_text?: string; sort_order?: number; is_featured?: boolean; is_active?: boolean };
-  try { body = await request.json(); } catch { return fail("Invalid gallery update."); }
+  try { const raw = await request.text(); if (Buffer.byteLength(raw, "utf8") > 2048) return fail("Request is too large.", 413); body = JSON.parse(raw); } catch { return fail("Invalid gallery update."); }
   if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) return fail("Choose a valid gallery image.");
   const update: Record<string, string | number | boolean> = {};
   if (body.title !== undefined) { if (typeof body.title !== "string" || !body.title.trim() || body.title.length > 80) return fail("Photo title must be 1–80 characters."); update.title = body.title.trim(); }
