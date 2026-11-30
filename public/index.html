@@ -488,7 +488,28 @@ document.getElementById("year").textContent=new Date().getFullYear();
 </script>
 
 <script>
-(function(){
+(async function(){
+ const gallery=document.querySelector('#gallery .gallery');
+ if(gallery){
+   try{
+     const response=await fetch('/api/gallery',{cache:'no-store'});
+     if(response.ok){
+       const data=await response.json();
+       if(Array.isArray(data.items)){
+         gallery.replaceChildren();
+         data.items.forEach(item=>{
+           if(!item||typeof item.url!=='string'||typeof item.title!=='string')return;
+           const figure=document.createElement('figure');
+           figure.className='gallery-photo';figure.tabIndex=0;figure.setAttribute('role','button');
+           figure.setAttribute('aria-label','Open photo: '+item.title);figure.dataset.openLabel='photo';
+           const img=document.createElement('img');img.src=item.url;img.alt=String(item.alt_text||item.title);img.loading='lazy';
+           const caption=document.createElement('figcaption');caption.textContent=item.title;
+           figure.append(img,caption);gallery.appendChild(figure);
+         });
+       }
+     }
+   }catch(error){/* Keep the built-in portfolio visible if the gallery API is unavailable. */}
+ }
  const photos=[...document.querySelectorAll('#gallery .gallery-photo')];
  if(!photos.length)return;
  const overlay=document.createElement('div');overlay.id='galleryLightbox';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Salon photo viewer');

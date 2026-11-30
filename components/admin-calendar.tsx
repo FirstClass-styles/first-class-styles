@@ -131,7 +131,7 @@ export default function AdminCalendar() {
   }
 
   return (
-    <section className="mb-6 rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
+    <section id="calendar" className="mb-6 rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
       <div className="mb-4"><h2 className="text-xl font-semibold">Appointment calendar</h2><p className="mt-1 text-sm text-[#aaa49a]">Select a day to see its schedule. Close dates for holidays or time away; existing bookings stay on the calendar. Dates and appointment times use Maryland local time.</p></div>
       <div className="grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
         <div>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { bookingDateTime, sendEmail } from "@/lib/email";
 import { adminConfigured, clearAdminSession, sameOrigin, setAdminSession, validAdminSession } from "@/lib/admin-auth";
 import { createHash, timingSafeEqual } from "node:crypto";
+import { buildAppointmentActionPlan } from "@/lib/admin-appointment-actions.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -152,18 +153,14 @@ export async function PATCH(request: NextRequest) {
   } catch { return replyError("Invalid request."); }
   if (typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) return replyError("Invalid appointment reference.");
 
-  let update: Record<string, string>;
-  if (body.action === "verify_deposit") update = { deposit_status: "verified", status: "confirmed" };
-  else if (body.action === "reject_deposit") update = { deposit_status: "rejected", status: "cancelled" };
-  else if (body.action === "cancel") update = { status: "cancelled" };
-  else if (body.action === "cancel_test") update = { status: "cancelled", customer_notes: "[TEST RECORD]" };
-  else if (body.action === "mark_test") update = { customer_notes: "[TEST RECORD]" };
-  else return replyError("Choose a valid appointment action.");
+  if (!["verify_deposit", "reject_deposit", "cancel", "cancel_test", "mark_test"].includes(body.action || "")) {
+    return replyError("Choose a valid appointment action.");
+  }
 
   try {
     const lookup = new URLSearchParams({
       id: "eq." + body.id,
-      select: "id,customer_name,customer_email,service,starts_at,ends_at,status,deposit_status,customer_notes",
+      select: "id,customer_name,customer_email,service,starts_at,ends_at,status,deposit_amount,deposit_status,customer_notes",
     });
     const beforeResponse = await database("appointments?" + lookup.toString());
     if (!beforeResponse.ok) {
@@ -173,26 +170,12 @@ export async function PATCH(request: NextRequest) {
     const beforeRows = await beforeResponse.json();
     if (!Array.isArray(beforeRows) || beforeRows.length === 0) return replyError("Appointment not found.", 404);
     const previous = beforeRows[0];
-    if (body.action === "verify_deposit" &&
-        (previous.status !== "pending_payment" || previous.deposit_status !== "pending")) {
-      return replyError("Only a booking awaiting its first deposit verification can be confirmed.", 409);
-    }
-    if (body.action === "reject_deposit" &&
-        (previous.status !== "pending_payment" || previous.deposit_status !== "pending")) {
-      return replyError("Only a booking awaiting its first deposit verification can be rejected here.", 409);
-    }
-    if (body.action === "mark_test" && previous.status !== "cancelled") return replyError("Cancel the appointment before marking it as a test record.", 409);
-    if (body.action === "cancel_test" && previous.status === "cancelled") return replyError("This appointment is already cancelled.", 409);
-    if (body.action === "cancel_test") update.customer_notes = "[TEST RECORD] " + (previous.customer_notes || "");
-    if (body.action === "mark_test") update.customer_notes = "[TEST RECORD] " + (previous.customer_notes || "");
-
+    const plan = buildAppointmentActionPlan(body.action || "", previous);
+    if ("error" in plan) return replyError(plan.error, plan.status);
+    const update = plan.update;
     const query = new URLSearchParams({
       id: "eq." + body.id,
-      ...(body.action === "verify_deposit" || body.action === "reject_deposit"
-        ? { status: "eq.pending_payment", deposit_status: "eq.pending" }
-        : body.action === "cancel" || body.action === "cancel_test"
-          ? { status: "eq." + previous.status, deposit_status: "eq." + previous.deposit_status }
-          : {}),
+      ...plan.filters,
       select: "id,status,deposit_status",
     });
     const response = await database("appointments?" + query.toString(), {
@@ -204,7 +187,7 @@ export async function PATCH(request: NextRequest) {
       return replyError("The appointment could not be updated.", 503);
     }
     const rows = await response.json();
-    if (!Array.isArray(rows) || rows.length === 0) return replyError("Appointment not found.", 404);
+    if (!Array.isArray(rows) || rows.length === 0) return replyError("This appointment changed while the action was being processed. Refresh the dashboard and try again.", 409);
 
     const changed = previous.status !== rows[0].status || previous.deposit_status !== rows[0].deposit_status;
     let emailNotification: "sent" | "failed" | "not_applicable" = "not_applicable";
@@ -280,7 +263,12 @@ export async function DELETE(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id") || "";
   if (!/^[0-9a-f-]{36}$/i.test(id)) return replyError("Invalid appointment reference.");
   try {
-    const check = await database("appointments?id=eq." + encodeURIComponent(id) + "&select=id,status,customer_notes"); if (!check.ok) return replyError("The record could not be checked before deletion.", 503); const checked = await check.json(); if (!Array.isArray(checked) || checked.length === 0) return replyError("Appointment not found.", 404); if (checked[0].status !== "cancelled" || !String(checked[0].customer_notes || "").startsWith("[TEST RECORD]")) return replyError("Only cancelled records explicitly marked as test records can be permanently deleted.", 409); const query = new URLSearchParams({ id: "eq." + id, status: "eq.cancelled", select: "id" });
+    const check = await database("appointments?id=eq." + encodeURIComponent(id) + "&select=id,status,customer_notes"); if (!check.ok) return replyError("The record could not be checked before deletion.", 503); const checked = await check.json(); if (!Array.isArray(checked) || checked.length === 0) return replyError("Appointment not found.", 404); if (checked[0].status !== "cancelled" || !String(checked[0].customer_notes || "").startsWith("[TEST RECORD]")) return replyError("Only cancelled records explicitly marked as test records can be permanently deleted.", 409); const query = new URLSearchParams({
+      id: "eq." + id,
+      status: "eq.cancelled",
+      customer_notes: "eq." + checked[0].customer_notes,
+      select: "id",
+    });
     const response = await database("appointments?" + query.toString(), { method: "DELETE" });
     if (!response.ok) {
       console.error("Admin appointment delete failed with status:", response.status);
