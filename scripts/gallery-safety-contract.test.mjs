@@ -14,7 +14,7 @@ test("gallery upload requires same-origin and an authenticated admin session", (
 });
 
 test("gallery uploads are bounded and validate actual JPEG, PNG, or WebP signatures", () => {
-  assert.match(api, /MAX_BYTES = 8 \* 1024 \* 1024/);
+  assert.match(api, /MAX_BYTES = 4 \* 1024 \* 1024/);
   assert.match(api, /MAX_BYTES \+ 128 \* 1024/);
   assert.match(api, /imageType\(bytes\)/);
   assert.match(api, /image\/jpeg/);
