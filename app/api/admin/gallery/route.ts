@@ -36,6 +36,36 @@ async function storageDelete(path: string) {
     method: "DELETE", headers: { apikey: SERVICE_KEY!, Authorization: "Bearer " + SERVICE_KEY! }, cache: "no-store",
   });
 }
+async function readBoundedFormData(request: NextRequest, maxBytes: number): Promise<FormData> {
+  if (!request.body) throw new Error("EMPTY_BODY");
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("BODY_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const contentType = request.headers.get("content-type");
+  if (!contentType?.toLowerCase().startsWith("multipart/form-data;")) throw new Error("INVALID_FORM");
+  return new Response(body, { headers: { "Content-Type": contentType } }).formData();
+}
+
 function imageType(bytes: Uint8Array): "image/jpeg" | "image/png" | "image/webp" | null {
   if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
   if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) return "image/png";
@@ -67,7 +97,12 @@ export async function POST(request: NextRequest) {
   const declaredSize = Number(request.headers.get("content-length") || "0");
   if (declaredSize > MAX_BYTES + 128 * 1024) return fail("Images must be smaller than 4 MB after optimization.", 413);
   let form: FormData;
-  try { form = await request.formData(); } catch { return fail("Choose a valid image file."); }
+  try {
+    form = await readBoundedFormData(request, MAX_BYTES + 128 * 1024);
+  } catch (error) {
+    if (error instanceof Error && error.message === "BODY_TOO_LARGE") return fail("Images must be smaller than 4 MB after optimization.", 413);
+    return fail("Choose a valid image file.");
+  }
   const file = form.get("file");
   if (!(file instanceof File)) return fail("Choose an image to upload.");
   if (file.size < 1 || file.size > MAX_BYTES) return fail("Images must be smaller than 4 MB.");
