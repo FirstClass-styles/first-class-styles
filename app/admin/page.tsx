@@ -99,7 +99,7 @@ export default function AdminPage() {
   async function uploadGallery(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); const form = event.currentTarget; const data = new FormData(form);
     const selectedFile = data.get("file");
-    if (selectedFile instanceof File) data.set("file", await optimizeGalleryImage(selectedFile), selectedFile.name.replace(/\.[^.]+$/, "") + ".webp");
+    if (selectedFile instanceof File) { const optimizedFile = await optimizeGalleryImage(selectedFile); data.set("file", optimizedFile, optimizedFile.name); }
     setGalleryBusy("upload"); setGalleryError("");
     try {
       const response = await fetch("/api/admin/gallery", { method: "POST", body: data });
