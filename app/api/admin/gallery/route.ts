@@ -48,7 +48,7 @@ function shape(row: GalleryItem) {
 
 export async function GET() {
   try {
-    const q = new URLSearchParams({ select: "id,storage_path,source_url,title,alt_text,sort_order,is_featured,is_active,created_at,updated_at", is_active: "eq.true", order: "sort_order.asc,created_at.asc" });
+    const q = new URLSearchParams({ select: "id,storage_path,source_url,title,alt_text,sort_order,is_featured,is_active,created_at,updated_at", is_active: "eq.true", order: "is_featured.desc,sort_order.asc,created_at.asc" });
     const response = await db("salon_gallery_items?" + q.toString());
     if (!response.ok) return fail("The salon gallery is being prepared. Please try again later.", 503);
     const rows = await response.json() as GalleryItem[];
