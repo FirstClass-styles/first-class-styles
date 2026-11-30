@@ -48,6 +48,7 @@ export default function AdminPage() {
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);
   const [galleryError, setGalleryError] = useState("");
   const [galleryBusy, setGalleryBusy] = useState("");
+  const visibleGallery = galleryItems.length ? galleryItems.filter((item) => item.is_active) : galleryPhotos.map(([title,url], index) => ({ id: "legacy-"+index, title, alt_text: title, sort_order: index*10, is_featured: false, is_active: true, url }));
 
   const loadGallery = useCallback(async () => {
     try {
@@ -103,8 +104,8 @@ export default function AdminPage() {
     if (selectedGalleryIndex === null) return;
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setSelectedGalleryIndex(null);
-      if (event.key === "ArrowRight") setSelectedGalleryIndex((current) => current === null ? null : (current + 1) % galleryPhotos.length);
-      if (event.key === "ArrowLeft") setSelectedGalleryIndex((current) => current === null ? null : (current - 1 + galleryPhotos.length) % galleryPhotos.length);
+      if (event.key === "ArrowRight") setSelectedGalleryIndex((current) => current === null ? null : (current + 1) % visibleGallery.length);
+      if (event.key === "ArrowLeft") setSelectedGalleryIndex((current) => current === null ? null : (current - 1 + visibleGallery.length) % visibleGallery.length);
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -341,10 +342,10 @@ export default function AdminPage() {
                 <button type="button" aria-label="Close gallery viewer" onClick={() => setSelectedGalleryIndex(null)} className="absolute right-4 top-4 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f] px-4 py-3 text-sm text-[#f5dc9d]">✕ Close</button>
                 <button type="button" aria-label="Previous gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current - 1 + galleryPhotos.length) % galleryPhotos.length); }} className="absolute left-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:left-6">‹</button>
                 <div onClick={(event) => event.stopPropagation()} className="flex max-h-[88vh] max-w-5xl flex-col items-center">
-                  <img src={(galleryItems.filter((item) => item.is_active)[selectedGalleryIndex] || {url:galleryPhotos[selectedGalleryIndex][1],title:galleryPhotos[selectedGalleryIndex][0],alt_text:galleryPhotos[selectedGalleryIndex][0]}).url} alt={(galleryItems.filter((item) => item.is_active)[selectedGalleryIndex] || {title:galleryPhotos[selectedGalleryIndex][0],alt_text:galleryPhotos[selectedGalleryIndex][0]}).alt_text + " enlarged"} className="max-h-[78vh] max-w-full rounded-xl object-contain" />
-                  <p className="mt-3 text-sm text-[#f5dc9d]">{(galleryItems.filter((item) => item.is_active)[selectedGalleryIndex] || {title:galleryPhotos[selectedGalleryIndex][0]}).title} · {selectedGalleryIndex + 1} of {(galleryItems.length ? galleryItems.filter((item) => item.is_active) : galleryPhotos).length}</p>
+                  <img src={(visibleGallery[selectedGalleryIndex] || {url:"",title:"",alt_text:""}).url} alt={(visibleGallery[selectedGalleryIndex] || {title:"",alt_text:""}).alt_text + " enlarged"} className="max-h-[78vh] max-w-full rounded-xl object-contain" />
+                  <p className="mt-3 text-sm text-[#f5dc9d]">{(galleryItems.filter((item) => item.is_active)[selectedGalleryIndex] || {title:galleryPhotos[selectedGalleryIndex][0]}).title} · {selectedGalleryIndex + 1} of {visibleGallery.length}</p>
                 </div>
-                <button type="button" aria-label="Next gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current + 1) % galleryPhotos.length); }} className="absolute right-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:right-6">›</button>
+                <button type="button" aria-label="Next gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current + 1) % visibleGallery.length); }} className="absolute right-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:right-6">›</button>
               </div>}
             </section>
 
