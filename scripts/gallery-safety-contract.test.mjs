@@ -36,6 +36,9 @@ test("gallery metadata updates are authenticated, bounded, and field allow-liste
   assert.match(api, /Buffer\.byteLength\(raw, "utf8"\) > 2048/);
   assert.match(api, /update\.sort_order = body\.sort_order/);
   assert.match(api, /update\.is_featured = body\.is_featured/);
+  assert.match(api, /rpc\/set_salon_gallery_featured/);
+  assert.match(migration, /create or replace function public\.set_salon_gallery_featured/);
+  assert.match(migration, /grant execute on function public\.set_salon_gallery_featured\(uuid\) to service_role/);
   assert.match(api, /update\.is_active = body\.is_active/);
 });
 
