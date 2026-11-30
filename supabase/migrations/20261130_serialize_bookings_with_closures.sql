@@ -84,3 +84,8 @@ for each row execute function public.serialize_salon_closure_changes();
 revoke all on function public.lock_salon_day_for_closure(date) from public, anon, authenticated;
 revoke all on function public.guard_booking_against_closed_salon_day() from public, anon, authenticated;
 revoke all on function public.serialize_salon_closure_changes() from public, anon, authenticated;
+-- Trigger functions execute as the booking/closure request role; allow the
+-- service role to invoke the lock helper from those triggers.
+grant execute on function public.lock_salon_day_for_closure(date) to service_role;
+grant execute on function public.guard_booking_against_closed_salon_day() to service_role;
+grant execute on function public.serialize_salon_closure_changes() to service_role;
