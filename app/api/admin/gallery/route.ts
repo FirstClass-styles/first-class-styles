@@ -46,13 +46,15 @@ function shape(row: GalleryItem) {
   return { id: row.id, title: row.title, alt_text: row.alt_text, sort_order: row.sort_order, is_featured: row.is_featured, is_active: row.is_active, created_at: row.created_at, url: row.source_url || (row.storage_path ? publicUrl(row.storage_path) : "") };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  if (!validAdminSession(request)) return fail("Your admin session has expired. Please sign in again.", 401);
   try {
-    const q = new URLSearchParams({ select: "id,storage_path,source_url,title,alt_text,sort_order,is_featured,is_active,created_at,updated_at", is_active: "eq.true", order: "is_featured.desc,sort_order.asc,created_at.asc" });
+    // Owner-only endpoint returns archived rows too, so the restore workflow can see them.
+    const q = new URLSearchParams({ select: "id,storage_path,source_url,title,alt_text,sort_order,is_featured,is_active,created_at,updated_at", order: "is_active.desc,is_featured.desc,sort_order.asc,created_at.asc" });
     const response = await db("salon_gallery_items?" + q.toString());
     if (!response.ok) return fail("The salon gallery is being prepared. Please try again later.", 503);
     const rows = await response.json() as GalleryItem[];
-    return NextResponse.json({ items: rows.map(shape) }, { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=300" } });
+    return NextResponse.json({ items: rows.map(shape) }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return fail("The salon gallery is temporarily unavailable.", 503);
   }
