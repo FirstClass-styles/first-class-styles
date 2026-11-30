@@ -26,6 +26,8 @@ create unique index if not exists salon_gallery_one_featured_active
 on public.salon_gallery_items (is_featured)
 where is_featured = true and is_active = true;
 
+create unique index if not exists salon_gallery_legacy_source_unique on public.salon_gallery_items (source_url) where source_url is not null;
+
 create index if not exists salon_gallery_public_order
 on public.salon_gallery_items (is_active, sort_order, created_at);
 
