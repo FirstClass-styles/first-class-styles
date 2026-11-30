@@ -26,7 +26,7 @@ test("closure insert, update, and delete are serialized with bookings", () => {
 });
 
 test("database concurrency guard leaves existing bookings unaffected when dates are closed", () => {
-  assert.match(migration, /only new active\s+bookings are rejected on closed dates/);
+  assert.match(migration, /only new active\s*--\s*bookings are rejected on closed dates/);
   assert.match(migration, /if new\.status not in \('pending_payment', 'confirmed'\) then\s+return new/);
   assert.doesNotMatch(migration, /delete from public\.appointments|update public\.appointments\s+set status = 'cancelled'/i);
 });
