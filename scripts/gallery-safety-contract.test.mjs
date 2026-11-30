@@ -73,6 +73,7 @@ test("owner gallery manager includes upload, editing, ordering, featured cover, 
   assert.match(adminPage, /Set as featured cover/);
   assert.match(adminPage, /Archive photo/);
   assert.match(adminPage, /Restore/);
+  assert.match(adminPage, /updateGallery\(item\.id,\{is_active:true,is_featured:false\}\)/);
 });
 
 test("public website fetches managed gallery but retains static portfolio fallback", () => {
