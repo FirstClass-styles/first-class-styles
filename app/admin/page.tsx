@@ -18,6 +18,14 @@ type Appointment = {
   created_at: string;
 };
 
+const galleryPhotos = [
+  ["Straight & curls", "/gallery-straight-and-curls.jpg"],
+  ["Twist style", "/gallery-twist-style.jpg"],
+  ["Blonde waves", "/gallery-blonde-waves.jpg"],
+  ["Curly style", "/gallery-curly-style.jpg"],
+  ["Long layers", "/gallery-long-layers.jpg"],
+] as const;
+
 const money = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value || 0);
 const dateTime = (value: string) => new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 
@@ -34,6 +42,7 @@ export default function AdminPage() {
   const [notice, setNotice] = useState("");
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [selectedGalleryIndex, setSelectedGalleryIndex] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -53,6 +62,19 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    if (selectedGalleryIndex === null) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setSelectedGalleryIndex(null);
+      if (event.key === "ArrowRight") setSelectedGalleryIndex((current) => current === null ? null : (current + 1) % galleryPhotos.length);
+      if (event.key === "ArrowLeft") setSelectedGalleryIndex((current) => current === null ? null : (current - 1 + galleryPhotos.length) % galleryPhotos.length);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedGalleryIndex]);
+
+
 
   async function loadOlderAppointments() {
     if (!hasMore || loadingMore) return;
@@ -257,15 +279,23 @@ export default function AdminPage() {
             <section id="gallery" aria-label="Salon gallery" className="mt-6 rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
               <div className="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h2 className="text-xl font-semibold">Salon gallery</h2><p className="mt-1 text-sm text-[#aaa49a]">Current public portfolio images used on the salon website.</p></div><span className="rounded-full border border-[#d7b56d]/30 px-3 py-1 text-xs text-[#f5dc9d]">5 published images</span></div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                {[
-                  ["Straight & curls","/gallery-straight-and-curls.jpg"],
-                  ["Twist style","/gallery-twist-style.jpg"],
-                  ["Blonde waves","/gallery-blonde-waves.jpg"],
-                  ["Curly style","/gallery-curly-style.jpg"],
-                  ["Long layers","/gallery-long-layers.jpg"],
-                ].map(([label,src]) => <figure key={src} className="overflow-hidden rounded-xl border border-white/10 bg-[#0e0c0a]"><img src={src} alt={label + " salon hairstyle"} loading="lazy" className="aspect-[4/5] w-full object-cover" /><figcaption className="p-2 text-xs text-[#ddd6ca]">{label}</figcaption></figure>)}
+                {galleryPhotos.map(([label,src], index) => <figure key={src} className="overflow-hidden rounded-xl border border-white/10 bg-[#0e0c0a]">
+                  <button type="button" onClick={() => setSelectedGalleryIndex(index)} aria-label={"Open larger view of " + label} className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d7b56d]">
+                    <img src={src} alt={label + " salon hairstyle"} loading="lazy" className="aspect-[4/5] w-full object-cover transition-transform duration-300 hover:scale-[1.03]" />
+                    <figcaption className="p-2 text-xs text-[#ddd6ca]">{label}<span className="ml-2 text-[#d7b56d]">· Tap to enlarge</span></figcaption>
+                  </button>
+                </figure>)}
               </div>
-              <p className="mt-3 text-xs text-[#aaa49a]">Gallery is displayed here for review. Upload, replace and delete controls are not enabled yet, so website images cannot be changed from this panel.</p>
+              <p className="mt-3 text-xs text-[#aaa49a]">Tap any gallery image to view it larger. Gallery uploads and removal controls will be added with secure storage integration.</p>
+              {selectedGalleryIndex !== null && <div role="dialog" aria-modal="true" aria-label="Salon gallery image viewer" onClick={() => setSelectedGalleryIndex(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-3 sm:p-6">
+                <button type="button" aria-label="Close gallery viewer" onClick={() => setSelectedGalleryIndex(null)} className="absolute right-4 top-4 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f] px-4 py-3 text-sm text-[#f5dc9d]">✕ Close</button>
+                <button type="button" aria-label="Previous gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current - 1 + galleryPhotos.length) % galleryPhotos.length); }} className="absolute left-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:left-6">‹</button>
+                <div onClick={(event) => event.stopPropagation()} className="flex max-h-[88vh] max-w-5xl flex-col items-center">
+                  <img src={galleryPhotos[selectedGalleryIndex][1]} alt={galleryPhotos[selectedGalleryIndex][0] + " salon hairstyle, enlarged"} className="max-h-[78vh] max-w-full rounded-xl object-contain" />
+                  <p className="mt-3 text-sm text-[#f5dc9d]">{galleryPhotos[selectedGalleryIndex][0]} · {selectedGalleryIndex + 1} of {galleryPhotos.length}</p>
+                </div>
+                <button type="button" aria-label="Next gallery photo" onClick={(event) => { event.stopPropagation(); setSelectedGalleryIndex((current) => current === null ? null : (current + 1) % galleryPhotos.length); }} className="absolute right-3 z-10 rounded-full border border-[#d7b56d]/50 bg-[#17130f]/90 px-4 py-3 text-xl text-[#f5dc9d] sm:right-6">›</button>
+              </div>}
             </section>
 
             <section id="settings" aria-label="Salon profile and policies" className="mt-6 rounded-2xl border border-[#d7b56d]/25 bg-[#17130f] p-4 sm:p-6">
