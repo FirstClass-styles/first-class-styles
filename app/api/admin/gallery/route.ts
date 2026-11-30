@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
   try { form = await request.formData(); } catch { return fail("Choose a valid image file."); }
   const file = form.get("file");
   if (!(file instanceof File)) return fail("Choose an image to upload.");
-  if (file.size < 1 || file.size > MAX_BYTES) return fail("Images must be smaller than 8 MB.");
+  if (file.size < 1 || file.size > MAX_BYTES) return fail("Images must be smaller than 4 MB.");
   const bytes = new Uint8Array(await file.arrayBuffer());
   const contentType = imageType(bytes);
   if (!contentType) return fail("Use a genuine JPG, PNG, or WebP image. SVG and other formats are not accepted.");
