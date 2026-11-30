@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SECRET_KEY;
 const BUCKET = "salon-gallery";
-const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 
 type GalleryItem = {
   id: string; storage_path: string | null; source_url?: string | null; title: string; alt_text: string;
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
   if (!validAdminSession(request)) return fail("Your admin session has expired. Please sign in again.", 401);
   if (!configured()) return fail("Gallery storage is not configured.", 503);
   const declaredSize = Number(request.headers.get("content-length") || "0");
-  if (declaredSize > MAX_BYTES + 128 * 1024) return fail("Images must be smaller than 8 MB.", 413);
+  if (declaredSize > MAX_BYTES + 128 * 1024) return fail("Images must be smaller than 4 MB after optimization.", 413);
   let form: FormData;
   try { form = await request.formData(); } catch { return fail("Choose a valid image file."); }
   const file = form.get("file");
