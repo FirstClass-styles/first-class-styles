@@ -18,7 +18,7 @@ export async function GET() {
       order: "is_featured.desc,sort_order.asc,created_at.asc",
     });
     const response = await fetch(SUPABASE_URL + "/rest/v1/salon_gallery_items?" + q.toString(), {
-      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "" },
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "" },
       cache: "no-store",
     });
     if (!response.ok) return NextResponse.json({ items: [] }, { status: 503, headers: { "Cache-Control": "no-store" } });
