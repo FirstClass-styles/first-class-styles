@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080706">
+<meta name="description" content="Book professional hair services at First Class Styles Salon & Hair Spa in Suitland, Maryland. Open Saturday through Tuesday by appointment.">
+<meta property="og:title" content="First Class Styles | Salon & Hair Spa">
+<meta property="og:description" content="Professional hair services in Suitland, Maryland. Request your appointment online.">
+<meta property="og:url" content="https://first-class-styles.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="First Class Styles – Salon & Hair Spa">
+<meta name="twitter:card" content="summary">
+<meta name="format-detection" content="telephone=no">
+<title>First Class Styles - Salon & Hair Spa | Suitland, MD</title>
+
+<style>
+:root{--bg:#080706;--panel:#17130f;--panel2:#211c15;--gold:#d7b56d;--gold2:#f5dc9d;--text:#faf8f3;--muted:#aaa49a;--line:#d7b56d38;--shadow:0 20px 60px #0009;--nav-h:76px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;min-width:320px;min-height:100vh;min-height:100dvh;background:radial-gradient(circle at 20% 0%,#3a2b1730,transparent 34rem),radial-gradient(circle at 90% 20%,#d7b56d10,transparent 30rem),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body.lock{overflow:hidden}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}button{touch-action:manipulation}img{display:block;max-width:100%;height:auto}section{scroll-margin-top:100px}
+.container{width:min(1160px,calc(100% - 32px));margin:auto}.gold{color:var(--gold2)}.muted,.lead{color:var(--muted)}
+.lead{font-size:1.05rem;max-width:700px}.section{padding:100px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:42px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--gold2);font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.eyebrow:before{content:"";width:28px;height:1px;background:var(--gold)}
+h1,h2,h3{line-height:1.1}h1{font-size:clamp(2.8rem,8vw,6.5rem);max-width:900px;margin:15px 0 20px}h2{font-size:clamp(2rem,5vw,4rem);margin:10px 0 16px}h3{font-size:1.2rem}
+.site-header{position:fixed;z-index:1000;top:0;left:0;right:0;min-height:var(--nav-h);padding-top:env(safe-area-inset-top);background:#080706cc;border-bottom:1px solid transparent;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:.25s}
+.site-header.scrolled{border-color:var(--line);background:#080706e8}.nav-inner{min-height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.05em;white-space:nowrap}.brand-mark{width:40px;height:40px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-family:Georgia,serif}
+.nav{display:flex;align-items:center;gap:20px}.nav a:not(.btn){color:#ddd6ca;font-size:.92rem}.nav a:hover{color:var(--gold2)}
+.socials{display:flex;gap:8px}.social{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:.72rem;font-weight:800}
+.menu-btn{display:none;border:1px solid var(--line);background:transparent;color:var(--text);width:44px;height:44px;border-radius:12px}.menu-btn span{display:block;width:19px;height:2px;background:currentColor;margin:4px auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 20px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:#17110a;font-weight:900;cursor:pointer;transition:.2s}
+.btn:hover{transform:translateY(-2px);background:var(--gold2)}.btn.secondary{background:transparent;color:var(--gold2);border-color:var(--line)}.btn.small{min-height:40px;padding:8px 15px;font-size:.88rem}
+.hero{min-height:100vh;min-height:100dvh;display:flex;align-items:center;position:relative;padding:calc(var(--nav-h) + 50px) 0 70px;overflow:hidden;background:radial-gradient(ellipse at 78% 42%,#d7b56d22,transparent 38%),linear-gradient(110deg,#080706 0%,#17130f 58%,#211c15 100%)}
+.hero:after{content:"";position:absolute;inset:auto 0 0;height:180px;background:linear-gradient(transparent,var(--bg));pointer-events:none}.hero-content{position:relative;z-index:1}.hero-copy{max-width:850px}.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}.hero-note{margin-top:24px;color:#c8c0b4;font-size:.88rem}
+.grid{display:grid;gap:18px}.services-grid,.team-grid,.testimonials{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{min-width:0;background:linear-gradient(145deg,#211c15cc,#120f0cdd);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 35px #0005;padding:28px;transition:.25s}.card:hover{transform:translateY(-4px);border-color:#d7b56d80}
+.service-icon{width:48px;height:48px;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;color:var(--gold2);margin-bottom:20px}.price{font-size:1.1rem;color:var(--gold2);font-weight:900;margin:18px 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.about-image{min-height:520px;border-radius:30px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 45%,#d7b56d24,transparent 58%),linear-gradient(145deg,#211c15,#080706);box-shadow:var(--shadow)}
+.checks{display:grid;gap:13px;margin:28px 0 0;padding:0;list-style:none}.checks li{display:flex;gap:12px}.checks li:before{content:"✓";color:var(--gold2);font-weight:900}
+.person-img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;margin-bottom:18px;border:1px solid var(--line)}.role{color:var(--gold2);font-size:.84rem;text-transform:uppercase;letter-spacing:.12em}
+.gallery{grid-template-columns:repeat(12,minmax(0,1fr))}.gallery figure{margin:0;position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line);min-width:0;cursor:pointer}.gallery figure:nth-child(1){grid-column:span 5;grid-row:span 2}.gallery figure:nth-child(2),.gallery figure:nth-child(3){grid-column:span 3}.gallery figure:nth-child(n+4){grid-column:span 4}.gallery img{width:100%;height:100%;min-height:220px;object-fit:cover;transition:.45s}.gallery figure:hover img{transform:scale(1.04)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:35px 16px 14px;background:linear-gradient(transparent,#000b);font-size:.85rem}
+.quote{font-size:1.05rem;color:#e6dfd5}.stars{color:var(--gold2);letter-spacing:.12em;margin-bottom:18px}.reviewer{color:var(--muted);font-size:.88rem}
+.booking-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}.calendar-card,.booking-form-card{padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:22px}
+.calendar-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.calendar-nav{display:flex;gap:7px}.icon-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}.month-title{font-weight:900}
+.weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekdays div{text-align:center;color:var(--muted);font-size:.72rem;padding:7px 0}
+.day{aspect-ratio:1;border:1px solid transparent;border-radius:11px;background:#211c15;color:var(--text);cursor:pointer;min-width:0}.day:hover{border-color:var(--gold)}.day.muted{opacity:.25;cursor:default}.day.selected{background:var(--gold);color:#17110a;font-weight:900}.day.disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.selected-date{margin-top:18px;color:var(--gold2);font-weight:800}.booking-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}.field{display:grid;gap:7px;margin-bottom:15px}label{font-size:.84rem;color:#ddd6ca;font-weight:700}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#0e0c0a;color:var(--text);border-radius:12px;padding:12px 13px;outline:none;min-width:0}input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d7b56d12}textarea{min-height:110px;resize:vertical}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.booking-actions{display:flex;flex-wrap:wrap;gap:10px}.notice{font-size:.8rem;color:var(--muted);margin-top:13px}
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:20px}.contact-list{display:grid;gap:15px}.contact-item{padding:18px;border:1px solid var(--line);border-radius:16px;background:#120f0c}.contact-item strong{display:block;color:var(--gold2);margin-bottom:3px}
+.map{min-height:420px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#111;display:grid;place-items:center;text-align:center;padding:25px}.map iframe{width:100%;height:420px;border:0;display:block}
+footer{border-top:1px solid var(--line);padding:45px 0 calc(30px + env(safe-area-inset-bottom))}.footer-grid{display:grid;grid-template-columns:1.4fr .8fr .8fr;gap:30px}.footer-links{display:grid;gap:9px;color:var(--muted);font-size:.9rem}.copyright{border-top:1px solid var(--line);margin-top:35px;padding-top:20px;color:#777168;font-size:.78rem;display:flex;justify-content:space-between;gap:15px}
+.overlay{position:fixed;inset:0;z-index:2000;background:#000b;display:none;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}.overlay.open{display:flex}.modal{width:min(560px,100%);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow);position:relative}.close{position:absolute;right:16px;top:16px}
+.toast{position:fixed;z-index:3000;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--gold2);color:#17110a;padding:12px 18px;border-radius:999px;font-weight:800;box-shadow:var(--shadow);transition:.25s;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.services-grid,.team-grid,.testimonials{grid-template-columns:1fr 1fr}.split,.booking-wrap,.contact-grid{grid-template-columns:1fr;gap:28px}.about-image{min-height:420px}.footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+:root{--nav-h:68px}.section{padding:76px 0}.container{width:min(100% - 24px,1160px)}.menu-btn{display:block}.nav{position:absolute;left:12px;right:12px;top:calc(100% + 8px);display:none;flex-direction:column;align-items:stretch;gap:5px;padding:12px;background:#11100ef2;border:1px solid var(--line);border-radius:18px;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--shadow)}.nav.open{display:flex}.nav a:not(.btn){padding:12px 10px}.socials{padding:7px 5px}.nav .btn{width:100%}.hero{padding-top:calc(var(--nav-h) + 35px);background-position:58% center}.hero-actions .btn{width:100%}.section-head{display:block}.services-grid,.team-grid,.testimonials,.footer-grid{grid-template-columns:1fr}.gallery{grid-template-columns:1fr 1fr}.gallery figure:nth-child(n){grid-column:span 1;grid-row:span 1}.gallery figure:first-child{grid-column:span 2}.gallery img{min-height:180px}.form-grid{grid-template-columns:1fr}.calendar-card,.booking-form-card{padding:20px}.day{font-size:.78rem;min-height:40px}.calendar-nav .icon-btn{width:44px;height:44px}.booking-actions{display:grid;grid-template-columns:1fr}.booking-actions .btn{width:100%}.copyright{display:block}.copyright span{display:block;margin-top:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+.availability-message{margin:9px 0 0;padding:12px 14px;border:1px solid rgba(215,181,109,.45);border-radius:10px;background:rgba(215,181,109,.09);color:#f5dc9d;font-size:.92rem;line-height:1.5}.availability-message[hidden]{display:none}
+
+/* Salon FAQ and quick-help assistant */
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.faq-item{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 18px}
+.faq-item summary{cursor:pointer;list-style:none;padding:18px 28px 18px 0;font-weight:800;color:var(--gold2);position:relative}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"+";position:absolute;right:0;top:15px;font-size:1.35rem}
+.faq-item[open] summary:after{content:"−"}
+.faq-item p{margin:0 0 18px;color:var(--muted)}
+.help-launch{position:fixed;right:20px;bottom:20px;z-index:1500;border:1px solid var(--gold);border-radius:999px;background:var(--gold);color:#17110a;padding:13px 18px;font-weight:900;box-shadow:var(--shadow);cursor:pointer}
+.help-panel{position:fixed;right:20px;bottom:82px;z-index:1501;width:min(370px,calc(100vw - 28px));max-height:min(560px,calc(100dvh - 110px));display:none;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#17130f;box-shadow:var(--shadow)}
+.help-panel.open{display:flex}
+.help-head{display:flex;justify-content:space-between;align-items:center;padding:15px 17px;background:#211c15;border-bottom:1px solid var(--line)}
+.help-head strong{color:var(--gold2)}
+.help-close{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:9px;width:34px;height:34px;cursor:pointer}
+.help-log{padding:16px;overflow:auto;display:grid;gap:12px;min-height:180px}
+.help-message{padding:11px 13px;border-radius:14px;background:#211c15;color:var(--text);font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.help-message.user{background:#d7b56d;color:#17110a;margin-left:24px}
+.help-quick{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 12px}
+.help-quick button{border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--gold2);padding:7px 10px;font-size:.78rem;cursor:pointer}
+.help-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.help-form input{min-width:0;flex:1}
+.help-form button{border:0;border-radius:11px;background:var(--gold);color:#17110a;padding:0 14px;font-weight:900;cursor:pointer}
+.help-disclaimer{padding:0 14px 12px;color:var(--muted);font-size:.72rem}
+@media(max-width:760px){.faq-grid{grid-template-columns:1fr}.help-launch{right:14px;bottom:14px}.help-panel{right:14px;bottom:76px}}
+
+ 
+.booking-confirmation{display:none;margin:0 0 20px;padding:20px;border:1px solid var(--gold);border-radius:18px;background:linear-gradient(145deg,#211c15,#17130f)}
+.booking-confirmation.show{display:block}
+.booking-confirmation h3{margin:0 0 8px;color:var(--gold2)}
+.booking-confirmation p{margin:8px 0;color:var(--muted)}
+.booking-confirmation .confirmation-status{color:var(--gold2);font-weight:800}
+.booking-confirmation .confirmation-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.booking-confirmation .confirmation-ref{font-size:.8rem;overflow-wrap:anywhere}
+
+</style>
+
+<style>
+.gallery-photo{cursor:zoom-in;overflow:hidden;position:relative}.gallery-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s ease}.gallery-photo:hover img,.gallery-photo:focus-visible img{transform:scale(1.035)}.gallery-photo:focus-visible{outline:3px solid #d7b56d;outline-offset:4px}
+#galleryLightbox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:24px}#galleryLightbox.open{display:flex}#galleryLightbox img{max-width:min(94vw,1100px);max-height:86vh;object-fit:contain;border-radius:8px}#galleryLightbox button{position:absolute;border:1px solid rgba(255,255,255,.45);background:#17130f;color:#fff;border-radius:50%;width:44px;height:44px;font-size:28px;line-height:1;cursor:pointer}#galleryLightbox .lightbox-close{top:18px;right:18px}#galleryLightbox .lightbox-prev{left:18px}#galleryLightbox .lightbox-next{right:18px}@media(max-width:600px){#galleryLightbox{padding:12px}#galleryLightbox .lightbox-prev{left:8px}#galleryLightbox .lightbox-next{right:8px}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HairSalon",
+  "name": "First Class Styles – Salon & Hair Spa",
+  "url": "https://first-class-styles.vercel.app/",
+  "telephone": "+1-240-370-1128",
+  "email": "firstclass.styles1@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "3813 Old Silver Hill Rd",
+    "addressLocality": "Suitland",
+    "addressRegion": "MD",
+    "postalCode": "20746",
+    "addressCountry": "US"
+  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday"],
+      "opens": "09:00",
+      "closes": "16:00"
+    }
+  ],
+  "sameAs": [
+    "https://www.instagram.com/firstclass.styles?stkn=cTF6YW1xYWpqajFs",
+    "https://www.tiktok.com/@islandgyaal128?_r=1&_t=ZP-99chusOedpe"
+  ]
+}
+</script>
+</head>
+
+<body>
+<header class="site-header" id="top">
+  <div class="container nav-inner">
+    <a class="brand" href="#home" aria-label="First Class Styles home"><span class="brand-mark">FC</span><span>First Class Styles</span></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav class="nav" id="mainNav" aria-label="Main navigation">
+      <a href="#home">Home</a><a href="#services">Services</a><a href="#about">About</a><a href="#gallery">Gallery</a><a href="#booking">Book</a><a href="#faq">FAQs</a><a href="#contact">Find Us</a>
+      <div class="socials">
+        <a class="social" href="https://www.instagram.com/firstclass.styles?stkn=cTF6YW1xYWpqajFs" target="_blank" rel="noopener noreferrer" aria-label="Instagram">IG</a>
+        <a class="social" href="https://www.tiktok.com/@islandgyaal128?_r=1&_t=ZP-99chusOedpe" target="_blank" rel="noopener noreferrer" aria-label="TikTok">TT</a>
+      </div>
+      <a class="btn small" href="#booking">Book Now</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home"><div class="container hero-content"><div class="hero-copy">
+  <span class="eyebrow">Salon & Hair Spa · Suitland, Maryland</span>
+  <h1>Elevate Your <span class="gold">Hair Experience.</span></h1>
+  <p class="lead">Luxury hair care, premium extensions, professional loc care, and personalized salon treatments tailored just for you.</p>
+  <div class="hero-actions"><a class="btn" href="#booking">Reserve an Appointment →</a><a class="btn secondary" href="#services">Explore Services</a></div>
+  <p class="hero-note">Open Saturday–Tuesday, 9 AM–4 PM · Service times vary · $25 non-refundable deposit.</p>
+</div></div></section>
+
+<section class="section" id="services"><div class="container">
+  <div class="section-head"><div><span class="eyebrow">The Catalog</span><h2>Our Services</h2></div><p class="lead">Explore our salon services and their estimated appointment times.</p></div>
+  <div class="grid services-grid">
+    <article class="card"><div class="service-icon">✦</div><h3>Closure Sew-In</h3><p class="muted">A polished sew-in style with a closure finish.</p><div class="price">4 hours 30 minutes</div><button class="btn secondary small service-btn" data-service="Closure Sew-In" data-price="Contact salon for pricing">View & Book</button></article>
+    <article class="card"><div class="service-icon">✧</div><h3>Loc Journey</h3><p class="muted">A loc care service for your loc journey.</p><div class="price">2 hours 30 minutes</div><button class="btn secondary small service-btn" data-service="Loc Journey" data-price="Contact salon for pricing">View & Book</button></article>
+    <article class="card"><div class="service-icon">◎</div><h3>Loc Refresh</h3><p class="muted">A refreshing loc maintenance service.</p><div class="price">2-hour appointment</div><button class="btn secondary small service-btn" data-service="Loc Refresh" data-price="Contact salon for pricing">View & Book</button></article>
+    <article class="card"><div class="service-icon">◇</div><h3>Quick Weave</h3><p class="muted">A versatile quick-weave style tailored to your desired look.</p><div class="price">2 hours 30 minutes</div><button class="btn secondary small service-btn" data-service="Quick Weave" data-price="Contact salon for pricing">View & Book</button></article>
+    <article class="card"><div class="service-icon">◎</div><h3>Signature Sew-In with Leave Out</h3><p class="muted">A signature sew-in with leave-out for a natural blend and finished style.</p><div class="price">5-hour appointment</div><button class="btn secondary small service-btn" data-service="Signature Sew-In with Leave Out" data-price="Contact salon for pricing">View & Book</button></article>
+    <article class="card"><div class="service-icon">⌁</div><h3>Signature Shampoo & Blow Dry</h3><p class="muted">A signature shampoo service finished with a professional blow dry.</p><div class="price">45-minute appointment</div><button class="btn secondary small service-btn" data-service="Signature Shampoo & Blow Dry" data-price="Contact salon for pricing">View & Book</button></article>
+    <article class="card"><div class="service-icon">✧</div><h3>Signature Silk Press</h3><p class="muted">A smooth, sleek silk press with a polished finish.</p><div class="price">2-hour appointment</div><button class="btn secondary small service-btn" data-service="Signature Silk Press" data-price="Contact salon for pricing">View & Book</button></article>
+  </div>
+</div></section>
+
+<section class="section" id="about"><div class="container split">
+  <div class="about-image" role="img" aria-label="Luxury salon styling image"></div>
+  <div><span class="eyebrow">The First Class Experience</span><h2>Beauty care with intention.</h2><p class="lead">First Class Styles is designed around a simple idea: your appointment should feel as elevated as the finished look.</p><p class="muted">From preparation and consultation to styling and after-care guidance, every service is built around personalized attention, polished results, and a welcoming atmosphere.</p><ul class="checks"><li>Personalized service planning</li><li>Luxury-focused salon experience</li><li>Professional hair and loc care</li><li>Appointment-first, client-centered service</li></ul></div>
+</div></section>
+
+<section class="section" id="stylists"><div class="container">
+  <div class="section-head"><div><span class="eyebrow">Personal Attention</span><h2>One-on-One Salon Care</h2></div><p class="lead">A personal salon experience with focused attention from consultation through your finished style.</p></div>
+  <div class="card" style="max-width:760px"><div class="role">The First Class Experience</div><h3>Focused on You</h3><p class="muted">First Class Styles is independently operated, so your appointment is planned around your selected service, your hair goals, and the time needed for a thoughtful finish.</p></div>
+</div></section>
+
+<section class="section" id="gallery"><div class="container">
+  <div class="section-head"><div><span class="eyebrow">Portfolio</span><h2>Gallery</h2></div><p class="lead">A look at the hairstyles and salon work at First Class Styles.</p></div>
+  <div class="grid gallery">
+    <figure class="gallery-photo" tabindex="0" role="button" aria-label="Open photo: Straight &amp; Curls" data-open-label="photo"><img src="/gallery-straight-and-curls.jpg" alt="Straight hairstyle with curls" loading="lazy"><figcaption>Straight &amp; Curls</figcaption></figure>
+    <figure class="gallery-photo" tabindex="0" role="button" aria-label="Open photo: Twist Style" data-open-label="photo"><img src="/gallery-twist-style.jpg" alt="Twist hairstyle" loading="lazy"><figcaption>Twist Style</figcaption></figure>
+    <figure class="gallery-photo" tabindex="0" role="button" aria-label="Open photo: Blonde Waves" data-open-label="photo"><img src="/gallery-blonde-waves.jpg" alt="Blonde waves hairstyle" loading="lazy"><figcaption>Blonde Waves</figcaption></figure>
+    <figure class="gallery-photo" tabindex="0" role="button" aria-label="Open photo: Curly Style" data-open-label="photo"><img src="/gallery-curly-style.jpg" alt="Curly hairstyle" loading="lazy"><figcaption>Curly Style</figcaption></figure>
+    <figure class="gallery-photo" tabindex="0" role="button" aria-label="Open photo: Long Layers" data-open-label="photo"><img src="/gallery-long-layers.jpg" alt="Long layered hairstyle" loading="lazy"><figcaption>Long Layers</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="section-head"><div><span class="eyebrow">Client Love</span><h2>Testimonials</h2></div></div>
+  <div class="grid testimonials">
+    <article class="card"><div class="stars">★★★★★</div><p class="quote">“My appointment felt personalized from beginning to end. The finish was beautiful.”</p><div class="reviewer">— Client Review</div></article>
+    <article class="card"><div class="stars">★★★★★</div><p class="quote">“Professional, welcoming, and exactly the kind of experience I was looking for.”</p><div class="reviewer">— Client Review</div></article>
+    <article class="card"><div class="stars">★★★★★</div><p class="quote">“The attention to detail made the entire appointment feel first class.”</p><div class="reviewer">— Client Review</div></article>
+  </div>
+</div></section>
+
+<section class="section" id="booking"><div class="container">
+  <div class="section-head"><div><span class="eyebrow">Appointment Planner</span><h2>Choose Your Date</h2></div><p class="lead">Choose a date and time, enter your details, then prepare a booking request or send it through WhatsApp.</p></div>
+  <div class="booking-wrap">
+    <div class="calendar-card">
+      <div class="calendar-top"><div class="month-title" id="monthTitle"></div><div class="calendar-nav"><button class="icon-btn" id="prevMonth" aria-label="Previous month">‹</button><button class="icon-btn" id="todayBtn" aria-label="Current month">•</button><button class="icon-btn" id="nextMonth" aria-label="Next month">›</button></div></div>
+      <div class="weekdays"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+      <div class="days" id="calendarDays"></div><div class="selected-date" id="selectedDate">Select an available date.</div>
+    </div>
+    <div class="booking-form-card">
+      <div class="booking-confirmation" id="bookingConfirmation" role="status" aria-live="polite">
+        <h3>Your booking request has been received!</h3>
+        <p id="confirmationSummary"></p>
+        <p class="confirmation-status">Your request is awaiting salon confirmation. The $25 non-refundable deposit must be verified before your appointment is confirmed.</p>
+        <p>Your requested time is not confirmed until the salon verifies your $25 non-refundable deposit. Pay using Cash App <a href="https://cash.app/$hotgyal128" target="_blank" rel="noopener noreferrer">$hotgyal128</a>, or Zelle to +1 (240) 370-1128 (recipient: Kemariah). Please send payment confirmation to the salon on WhatsApp. The remaining balance is paid in cash at the salon.</p>
+        <div class="confirmation-actions"><a class="btn" id="confirmationWhatsApp" href="https://wa.me/12403701128" target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a><a class="btn secondary" href="#contact">Salon Contact Details</a></div>
+        <p class="confirmation-ref" id="confirmationReference"></p>
+      </div>
+      <form id="bookingForm">
+        <div class="booking-honeypot" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="form-grid"><div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div><div class="field"><label for="phone">Phone (include country code)</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 240 555 0123" aria-describedby="phoneHelp" required><p class="notice" id="phoneHelp">Include your country code (for example, +1 for the United States) so the salon can reach you on WhatsApp if needed.</p></div></div>
+        <div class="field"><label for="email">Email (optional)</label><input id="email" name="email" type="email" autocomplete="email" aria-describedby="emailHelp"><p class="notice" id="emailHelp">Add your email to receive your booking receipt and appointment updates. If you leave it blank, please contact the salon on WhatsApp for updates.</p></div>
+        <div class="field"><label for="service">Service</label><select id="service" name="service" required><option value="">Choose a service</option><option>Closure Sew-In</option><option>Loc Journey</option><option>Loc Refresh</option><option>Quick Weave</option><option>Signature Sew-In with Leave Out</option><option>Signature Shampoo & Blow Dry</option><option>Signature Silk Press</option></select></div>
+        <div class="form-grid"><div class="field"><label for="time">Available start time</label><select id="time" name="time" required disabled><option value="">Choose a date first</option><option value="09:00">9:00 AM</option><option value="10:00">10:00 AM</option><option value="11:00">11:00 AM</option><option value="12:00">12:00 PM</option></select><p id="timeAvailabilityMessage" class="availability-message" role="status" aria-live="polite" hidden></p></div></div>
+        <div class="field"><label for="notes">Notes / hair goals</label><textarea id="notes" name="notes" maxlength="1500" placeholder="Tell us anything helpful before your appointment."></textarea></div>
+        <div class="booking-actions"><button class="btn" type="submit">Submit Booking Request →</button><button class="btn secondary" type="button" id="whatsappBtn">Ask via WhatsApp</button></div>
+        <p class="notice">A $25 non-refundable deposit is required. Submitting this form sends a booking request; your appointment is confirmed only after the salon verifies the deposit. The remaining balance is paid in cash at the salon. Appointment times vary by service and are shown in the booking planner.</p>
+      </form>
+    </div>
+  </div>
+</div></section>
+
+<section class="section" id="faq"><div class="container">
+  <div class="section-head"><div><span class="eyebrow">Helpful Information</span><h2>Frequently Asked Questions</h2></div><p class="lead">Quick answers about appointments, deposits, services, and visiting the salon.</p></div>
+  <div class="faq-grid">
+    <details class="faq-item"><summary>What days is the salon open?</summary><p>First Class Styles is open Saturday through Tuesday, 9 AM–4 PM. The salon is closed Wednesday through Friday.</p></details>
+    <details class="faq-item"><summary>How far ahead should I book?</summary><p>Please submit your appointment request at least 24 hours before your preferred start time. Available dates and times are shown in the booking calendar.</p></details>
+    <details class="faq-item"><summary>How long is an appointment?</summary><p>Appointment length depends on the selected service. Choose your service to see start times that fit within salon hours.</p></details>
+    <details class="faq-item"><summary>Is a deposit required?</summary><p>Yes. A $25 non-refundable deposit is required. Your booking remains a request until the salon verifies the deposit and confirms the appointment.</p></details>
+    <details class="faq-item"><summary>How do I pay the deposit?</summary><p>Pay the $25 non-refundable deposit using Cash App <a href="https://cash.app/$hotgyal128" target="_blank" rel="noopener noreferrer">$hotgyal128</a>, or Zelle to +1 (240) 370-1128 (recipient: Kemariah). Send payment confirmation to the salon on WhatsApp. The remaining balance is paid in cash at the salon.</p></details>
+    <details class="faq-item"><summary>What services are available?</summary><p>Closure Sew-In, Loc Journey, Loc Refresh, Quick Weave, Signature Sew-In with Leave Out, Signature Shampoo & Blow Dry, and Signature Silk Press. Contact the salon for service pricing.</p></details>
+    <details class="faq-item"><summary>Where is First Class Styles?</summary><p>3813 Old Silver Hill Rd, Suitland, MD 20746.</p></details>
+    <details class="faq-item"><summary>How do I contact the salon?</summary><p>Call or WhatsApp +1 (240) 370-1128, or email firstclass.styles1@gmail.com.</p></details>
+  </div>
+</div></section>
+
+<section class="section" id="contact"><div class="container">
+  <div class="section-head"><div><span class="eyebrow">Contact</span><h2>Find First Class Styles</h2></div><p class="lead">3813 Old Silver Hill Rd, Suitland, MD 20746 · Saturday–Tuesday, 9 AM–4 PM.</p></div>
+  <div class="contact-grid">
+    <div class="contact-list">
+      <div class="contact-item"><strong>Location</strong><span class="muted">3813 Old Silver Hill Rd, Suitland, MD 20746</span></div>
+      <div class="contact-item"><strong>Phone / WhatsApp</strong><span class="muted">+1 (240) 370-1128</span></div>
+      <div class="contact-item"><strong>Hours</strong><span class="muted">Saturday–Tuesday: 9 AM–4 PM · Wednesday–Friday: Closed</span></div>
+      <div class="contact-item"><strong>Email</strong><span class="muted">firstclass.styles1@gmail.com</span></div>
+      <div class="booking-actions"><a class="btn" href="tel:+12403701128">Call Now</a><a class="btn secondary" href="https://wa.me/12403701128" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+    </div>
+    <div class="map"><iframe title="Map to First Class Styles at 3813 Old Silver Hill Road, Suitland, Maryland" src="https://maps.google.com/?q=3813+Old+Silver+Hill+Rd,+Suitland,+MD+20746&output=svembed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p class="map-directions"><a href="https://www.google.com/maps/search/?api=1&amp;query=3813+Old+Silver+Hill+Rd,+Suitland,+MD+20746" target="_blank" rel="noopener noreferrer">Open directions in Google Maps</a></p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="container">
+  <div class="footer-grid">
+    <div><a class="brand" href="#home"><span class="brand-mark">FC</span><span>First Class Styles</span></a><p class="muted" style="margin-top:16px">Luxury hair care, premium extensions, professional loc care, and personalized salon treatments.</p><div class="socials" style="margin-top:18px"><a class="social" href="https://www.instagram.com/firstclass.styles?stkn=cTF6YW1xYWpqajFs" target="_blank" rel="noopener noreferrer">IG</a><a class="social" href="https://www.tiktok.com/@islandgyaal128?_r=1&_t=ZP-99chusOedpe" target="_blank" rel="noopener noreferrer">TT</a></div></div>
+    <div><h3>Quick Links</h3><div class="footer-links"><a href="#home">Home</a><a href="#services">Services</a><a href="#about">About</a><a href="#gallery">Gallery</a><a href="#booking">Book Appointment</a></div></div>
+    <div><h3>Experience</h3><div class="footer-links"><a href="#contact">Find Us</a><a href="#booking">Appointment Planner</a><a href="#faq">Frequently Asked Questions</a><a href="#services">Services</a></div></div>
+  </div>
+  <div class="copyright"><span>© <span id="year"></span> First Class Styles - Salon & Hair Spa.</span><span>All rights reserved.</span></div>
+</div></footer>
+
+<div class="overlay" id="serviceOverlay" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle"><button class="icon-btn close" data-close="serviceOverlay" aria-label="Close">×</button><span class="eyebrow">Service Details</span><h3 id="serviceModalTitle">Service</h3><p id="serviceModalText" class="muted"></p><div class="price" id="serviceModalPrice"></div><p class="muted">Consultation and custom finishing are planned around your selected service. Add-ons or specialty requests may be quoted separately.</p><a class="btn" href="#booking" id="modalBookBtn">Choose This Service →</a></div></div>
+<div class="overlay" id="lightboxOverlay" aria-hidden="true"><div class="modal" style="width:min(900px,100%);padding:12px"><button class="icon-btn close" data-close="lightboxOverlay" aria-label="Close">×</button><img id="lightboxImg" src="" alt="Expanded portfolio image" style="width:100%;border-radius:16px;max-height:82vh;object-fit:contain;background:#090807"></div></div>
+<button class="help-launch" id="helpLaunch" type="button" aria-expanded="false" aria-controls="helpPanel">Salon Help</button>
+<div class="help-panel" id="helpPanel" role="dialog" aria-label="First Class Styles quick help" aria-hidden="true">
+  <div class="help-head"><strong>First Class Styles · Quick Help</strong><button class="help-close" id="helpClose" type="button" aria-label="Close help">×</button></div>
+  <div class="help-log" id="helpLog" aria-live="polite"><div class="help-message">Hello! I can answer common questions about salon hours, services, booking, deposits, and contact details. What would you like to know?</div></div>
+  <div class="help-quick"><button type="button" data-help="What are your hours?">Hours</button><button type="button" data-help="How do I book?">Booking</button><button type="button" data-help="How does the deposit work?">Deposit</button><button type="button" data-help="What services do you offer?">Services</button></div>
+  <form class="help-form" id="helpForm"><input id="helpInput" aria-label="Ask a salon question" placeholder="Type your question…" maxlength="300" required><button type="submit">Send</button></form>
+  <div class="help-disclaimer">Automated answers are based on the information published on this website. For anything not covered, contact the salon directly.</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const BUSINESS_WHATSAPP="12403701128";
+const bookingDescriptions={
+"Loc Journey":"A loc care service for your loc journey.",
+"Loc Refresh":"A refreshing loc maintenance service.",
+"Closure Sew-In":"A polished sew-in style with a closure finish.",
+"Quick Weave":"A versatile quick-weave style tailored to your desired look.",
+"Signature Sew-In with Leave Out":"A signature sew-in with leave-out for a natural blend and finished style.",
+"Signature Shampoo & Blow Dry":"A signature shampoo service finished with a professional blow dry.",
+"Signature Silk Press":"A smooth, sleek silk press with a polished finish."
+};
+
+const menuBtn=document.getElementById("menuBtn"),nav=document.getElementById("mainNav"),header=document.querySelector(".site-header");
+menuBtn.addEventListener("click",()=>{const open=nav.classList.toggle("open");menuBtn.setAttribute("aria-expanded",open);});
+document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menuBtn.setAttribute("aria-expanded","false")}));
+window.addEventListener("scroll",()=>header.classList.toggle("scrolled",scrollY>10),{passive:true});
+
+const toastEl=document.getElementById("toast");
+function toast(msg,duration=5000){toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>toastEl.classList.remove("show"),duration)}
+function openOverlay(id){document.getElementById(id).classList.add("open");document.getElementById(id).setAttribute("aria-hidden","false");document.body.classList.add("lock")}
+function closeOverlay(id){document.getElementById(id).classList.remove("open");document.getElementById(id).setAttribute("aria-hidden","true");if(!document.querySelector(".overlay.open"))document.body.classList.remove("lock")}
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeOverlay(b.dataset.close)));
+document.querySelectorAll(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)closeOverlay(o.id)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".overlay.open").forEach(o=>closeOverlay(o.id))});
+
+document.querySelectorAll(".service-btn").forEach(btn=>btn.addEventListener("click",()=>{
+ const s=btn.dataset.service;document.getElementById("serviceModalTitle").textContent=s;
+ document.getElementById("serviceModalText").textContent=bookingDescriptions[s]||"Personalized salon service.";
+ document.getElementById("serviceModalPrice").textContent=btn.dataset.price;
+ document.getElementById("modalBookBtn").onclick=()=>{closeOverlay("serviceOverlay");document.getElementById("service").value=s;document.getElementById("booking").scrollIntoView({behavior:"smooth"});};
+ openOverlay("serviceOverlay");
+}));
+
+document.querySelectorAll("[data-lightbox]").forEach(fig=>fig.addEventListener("click",()=>{document.getElementById("lightboxImg").src=fig.dataset.lightbox;openOverlay("lightboxOverlay")}));
+
+const initialSalonDateParts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+const initialSalonDate=Object.fromEntries(initialSalonDateParts.map(p=>[p.type,p.value]));
+let viewDate=new Date(Number(initialSalonDate.year),Number(initialSalonDate.month)-1,Number(initialSalonDate.day));let selectedDate=null;
+let liveAppointments=[];
+const monthTitle=document.getElementById("monthTitle"),daysEl=document.getElementById("calendarDays"),selectedEl=document.getElementById("selectedDate");
+const timeSelect=document.getElementById("time");
+const timeOptions=[["09:00","9:00 AM"],["10:00","10:00 AM"],["11:00","11:00 AM"],["12:00","12:00 PM"],["13:00","1:00 PM"],["14:00","2:00 PM"],["15:00","3:00 PM"]];
+const serviceDurationMinutes={"Closure Sew-In":270,"Loc Journey":150,"Loc Refresh":120,"Quick Weave":150,"Signature Sew-In with Leave Out":300,"Signature Shampoo & Blow Dry":45,"Signature Silk Press":120};
+function selectedDuration(){return serviceDurationMinutes[document.getElementById("service").value]||0;}
+function durationLabel(minutes){return minutes>=60?(minutes%60?Math.floor(minutes/60)+" hours "+minutes%60+" minutes":minutes/60+" hours"):minutes+" minutes";}
+function nyParts(date){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);
+ return Object.fromEntries(parts.map(p=>[p.type,p.value]));
+}
+function localDateTimeToUtc(dateText,timeText){
+ const [y,m,d]=dateText.split("-").map(Number),[h,min]=timeText.split(":").map(Number);
+ const target=Date.UTC(y,m-1,d,h,min,0);let guess=target;
+ for(let i=0;i<3;i++){const p=nyParts(new Date(guess));const represented=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);guess+=target-represented;}
+ return new Date(guess);
+}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function sameDay(a,b){return a&&b&&a.toDateString()===b.toDateString()}
+let closedDates=new Set(),closureCalendarReady=false;
+function isSalonDay(d){return [0,1,2,6].includes(d.getDay())}
+function isAtLeast24Hours(dateText,timeText){return localDateTimeToUtc(dateText,timeText).getTime()>=Date.now()+24*60*60*1000}
+function appointmentDateKey(iso){const p=nyParts(new Date(iso));return p.year+"-"+p.month+"-"+p.day}
+function slotTaken(dateText,timeText){
+ const start=localDateTimeToUtc(dateText,timeText).getTime(),end=start+selectedDuration()*60*1000;
+ return liveAppointments.some(ap=>start<new Date(ap.ends_at).getTime()&&end>new Date(ap.starts_at).getTime());
+}
+function refreshTimes(){
+ const keep=timeSelect.value,messageEl=document.getElementById("timeAvailabilityMessage");
+ timeSelect.innerHTML='<option value="">Choose an available time</option>';
+ messageEl.hidden=true;messageEl.textContent="";
+ if(!selectedDate){timeSelect.disabled=true;timeSelect.innerHTML='<option value="">Choose a date first</option>';return;}
+ const key=dateKey(selectedDate),booked=[],tooSoon=[],outsideHours=[],available=[],duration=selectedDuration();
+ if(!duration){timeSelect.disabled=true;timeSelect.innerHTML='<option value="">Choose a service first</option>';messageEl.textContent="Choose your service to see suitable appointment times.";messageEl.hidden=false;return;}
+ timeOptions.forEach(([value,label])=>{
+  const option=document.createElement("option");option.value=value;option.textContent=label;
+  const end=new Date(localDateTimeToUtc(key,value).getTime()+duration*60*1000),endParts=nyParts(end);
+  if(endParts.hour>"16"||(endParts.hour==="16"&&endParts.minute!=="00")){option.disabled=true;option.textContent=label+" — service ends after closing";outsideHours.push(label);}
+  else if(slotTaken(key,value)){option.disabled=true;option.textContent=label+" — already reserved";booked.push(label);}
+  else if(!isAtLeast24Hours(key,value)){option.disabled=true;option.textContent=label+" — less than 24 hours’ notice";tooSoon.push(label);}
+  else{available.push(value);}
+  timeSelect.appendChild(option);
+ });
+ timeSelect.disabled=available.length===0;
+ if(keep&&available.includes(keep))timeSelect.value=keep;
+ if(booked.length===timeOptions.length){
+  messageEl.textContent="Appointment time unavailable. All appointment times on this date have already been reserved by another client. Please select another available date.";
+  messageEl.hidden=false;
+ }else if(available.length===0&&outsideHours.length){messageEl.textContent="This service does not fit at the remaining start times. Please choose an earlier time or another date.";messageEl.hidden=false;
+ }else if(available.length===0&&tooSoon.length){
+  messageEl.textContent="Appointment time unavailable. Bookings must be made at least 24 hours in advance. Please choose a later date.";
+  messageEl.hidden=false;
+ }else if(booked.length){
+  messageEl.textContent="Some appointment times are unavailable because they have already been reserved by another client. Please choose one of the available times.";
+  messageEl.hidden=false;
+ }
+}
+async function loadAvailability(){
+ try{
+  const results=await Promise.all([fetch("/api/bookings",{cache:"no-store"}),fetch("/api/closures",{cache:"no-store"})]);
+  if(!results[0].ok)throw new Error("Availability unavailable");
+  if(!results[1].ok)throw new Error("Closed dates unavailable");
+  const data=await results[0].json(),closed=await results[1].json();
+  liveAppointments=data.appointments||[];closedDates=new Set(closed.dates||[]);closureCalendarReady=true;
+ }catch(error){liveAppointments=[];closureCalendarReady=false;toast("The booking calendar could not load all availability information. Please refresh or contact the salon.");}
+ refreshTimes();renderCalendar();
+}
+function renderCalendar(){
+ const y=viewDate.getFullYear(),m=viewDate.getMonth();monthTitle.textContent=new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric"}).format(viewDate);daysEl.innerHTML="";
+ const first=new Date(y,m,1),last=new Date(y,m+1,0),start=first.getDay(),todayParts=nyParts(new Date()),today=new Date(Number(todayParts.year),Number(todayParts.month)-1,Number(todayParts.day));
+ for(let i=0;i<42;i++){
+  const n=i-start+1,d=new Date(y,m,n),cell=document.createElement("button");cell.className="day";cell.type="button";cell.textContent=d.getDate();
+  if(n<1||n>last.getDate()){cell.classList.add("muted");cell.disabled=true;}
+  else if(d<today||!isSalonDay(d)||closedDates.has(dateKey(d))||!closureCalendarReady){cell.classList.add("disabled");cell.disabled=true;cell.title=closedDates.has(dateKey(d))?"Salon closed on this date":!closureCalendarReady?"Calendar availability is loading or unavailable":"Salon closed or date has passed";}
+  else{
+   if(sameDay(d,selectedDate))cell.classList.add("selected");
+   cell.addEventListener("click",()=>{selectedDate=d;selectedEl.textContent="Selected: "+d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});refreshTimes();renderCalendar();});
+  }
+  daysEl.appendChild(cell);
+ }
+}
+document.getElementById("service").addEventListener("change",refreshTimes);
+document.getElementById("prevMonth").onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};
+document.getElementById("nextMonth").onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
+document.getElementById("todayBtn").onclick=()=>{const p=nyParts(new Date());viewDate=new Date(Number(p.year),Number(p.month)-1,Number(p.day));renderCalendar()};
+renderCalendar();refreshTimes();loadAvailability();
+
+function getBookingData(){
+ return {name:document.getElementById("name").value.trim(),phone:document.getElementById("phone").value.trim(),
+ email:document.getElementById("email").value.trim(),service:document.getElementById("service").value,
+ time:timeSelect.value,notes:document.getElementById("notes").value.trim(),date:selectedDate?dateKey(selectedDate):""};
+}
+function bookingText(d){return "Hello First Class Styles! I would like to ask about an appointment.%0A%0AName: "+encodeURIComponent(d.name)+"%0APhone: "+encodeURIComponent(d.phone)+"%0AService: "+encodeURIComponent(d.service)+"%0ADate: "+encodeURIComponent(d.date)+"%0ATime: "+encodeURIComponent(d.time)+"%0ANote: "+encodeURIComponent(d.notes||"None");}
+document.getElementById("bookingForm").addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
+ const d=getBookingData();if(document.getElementById("website").value){toast("Unable to submit this booking request.");return;}if(!selectedDate){toast("Please select an appointment date.");return;}
+ if(!d.time){toast("Please choose an available start time.");return;}
+ if(!isAtLeast24Hours(d.date,d.time)){toast("Appointments must be booked at least 24 hours ahead.");refreshTimes();return;}
+ const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent="Saving request…";
+ try{
+  const response=await fetch("/api/bookings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...d,website:document.getElementById("website").value})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Unable to save booking.");
+  const confirmation=document.getElementById("bookingConfirmation");
+  const summary=document.getElementById("confirmationSummary");
+  const whatsapp=document.getElementById("confirmationWhatsApp");
+  const reference=document.getElementById("confirmationReference");
+  const prettyDate=new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  const prettyTime=new Date("2000-01-01T"+d.time+":00").toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  summary.textContent=d.service+" · "+prettyDate+" at "+prettyTime+" · "+durationLabel(selectedDuration());
+  const message="Hello First Class Styles! I submitted an appointment request and am sending my $25 deposit payment confirmation.\n\nName: "+d.name+"\nPhone: "+d.phone+"\nService: "+d.service+"\nAppointment date: "+prettyDate+"\nAppointment time: "+prettyTime+"\nPayment method: ";
+  whatsapp.href="https://wa.me/"+BUSINESS_WHATSAPP+"?text="+encodeURIComponent(message);
+  reference.textContent="Appointment request received — NOT YET CONFIRMED. Your selected time is temporarily reserved while the salon verifies your $25 deposit. Your appointment is confirmed only after the salon verifies the deposit. Use the payment details above and send your payment confirmation by WhatsApp.";
+  if(result.email_notifications==="partial_failure")reference.textContent+=" Email notifications may not have been delivered; please contact the salon directly on WhatsApp to ensure they received your request.";
+  confirmation.classList.add("show");
+  confirmation.scrollIntoView({behavior:"smooth",block:"center"});
+  form.reset();selectedDate=null;selectedEl.textContent="Select an available date.";timeSelect.innerHTML='<option value="">Choose a date first</option>';
+  await loadAvailability();
+ }catch(error){
+  const message=error.message||"Booking could not be saved. Please try again.";
+  if(/already booked|just booked|unavailable|overlap|double.book/i.test(message)){
+   toast("This time slot has already been reserved by another client. Please select another available time to continue with your booking.");
+   timeSelect.value="";
+  }else{toast(message);}
+  await loadAvailability();
+ }
+ finally{submit.disabled=false;submit.textContent="Submit Booking Request →";}
+});
+document.getElementById("whatsappBtn").addEventListener("click",()=>{
+ const form=document.getElementById("bookingForm");if(!form.reportValidity())return;
+ const d=getBookingData();if(!selectedDate||!d.time){toast("Choose a date and available time first.");return;}
+ window.open("https://wa.me/"+BUSINESS_WHATSAPP+"?text="+bookingText(d),"_blank","noopener,noreferrer");
+});
+document.getElementById("year").textContent=new Date().getFullYear();
+
+/* Local FAQ helper: no external AI service, API key, or paid usage */
+(()=>{
+ const launch=document.getElementById("helpLaunch"),panel=document.getElementById("helpPanel"),close=document.getElementById("helpClose");
+ const log=document.getElementById("helpLog"),form=document.getElementById("helpForm"),input=document.getElementById("helpInput");
+ if(!launch||!panel||!close||!log||!form||!input)return;
+ const answers=[
+  {keys:["hour","open","close","day"],text:"We are open Saturday through Tuesday, 9 AM–4 PM. We are closed Wednesday through Friday."},
+  {keys:["book","appointment","reserve","schedule","calendar"],text:"Use the booking planner on this website. Choose an available Saturday, Sunday, Monday, or Tuesday and a start time. Bookings must be made at least 24 hours ahead. Submitting the form sends an appointment request; the appointment is not confirmed until the salon verifies your $25 deposit."},
+  {keys:["deposit","pay","payment","zelle","cash app","apple pay","cash"],text:"A $25 non-refundable deposit is required. Current listed payment methods are Cash App at $hotgyal128 or Zelle to +1 (240) 370-1128 (recipient: Kemariah). For Apple Pay instructions, contact the salon on WhatsApp at +1 (240) 370-1128 before paying. Send payment confirmation by WhatsApp. The remaining balance is paid in cash at the salon."},
+  {keys:["service","style","weave","sew","silk","shampoo","blow"],text:"Our services are Closure Sew-In, Loc Journey, Loc Refresh, Quick Weave, Signature Sew-In with Leave Out, Signature Shampoo & Blow Dry, and Signature Silk Press. Contact us for current pricing."},
+  {keys:["address","location","where","map","directions"],text:"Find us at 3813 Old Silver Hill Rd, Suitland, MD 20746. Use the map in the Contact section for directions."},
+  {keys:["phone","call","whatsapp","email","contact"],text:"Call or WhatsApp +1 (240) 370-1128, or email firstclass.styles1@gmail.com."},
+  {keys:["how long","duration","hours long","four hour","4 hour"],text:"Appointment length varies by service. Available start times are listed in the booking planner."},
+  {keys:["cancel","cancellation","refund","reschedule"],text:"To cancel an appointment, contact the salon directly on WhatsApp at +1 (240) 370-1128. When the salon cancels a confirmed appointment, the time is released for other clients. The $25 deposit remains non-refundable and is not returned."}
+ ];
+ function respond(q){
+  const text=q.toLowerCase();
+  for(const item of answers)if(item.keys.some(k=>text.includes(k)))return item.text;
+  return "I don't have that information in the published salon details. Please contact First Class Styles on WhatsApp at +1 (240) 370-1128 or email firstclass.styles1@gmail.com, and the salon can help.";
+ }
+ function add(text,isUser){const el=document.createElement("div");el.className="help-message"+(isUser?" user":"");el.textContent=text;log.appendChild(el);log.scrollTop=log.scrollHeight;}
+ function ask(q){const clean=q.trim();if(!clean)return;add(clean,true);add(respond(clean),false);}
+ function setOpen(open){panel.classList.toggle("open",open);panel.setAttribute("aria-hidden",String(!open));launch.setAttribute("aria-expanded",String(open));if(open)input.focus();}
+ launch.addEventListener("click",()=>setOpen(!panel.classList.contains("open")));
+ close.addEventListener("click",()=>setOpen(false));
+ form.addEventListener("submit",e=>{e.preventDefault();ask(input.value);input.value="";input.focus();});
+ panel.querySelectorAll("[data-help]").forEach(b=>b.addEventListener("click",()=>ask(b.dataset.help)));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&panel.classList.contains("open"))setOpen(false);});
+})();
+
+</script>
+
+<script>
+(async function(){
+ const gallery=document.querySelector('#gallery .gallery');
+ if(gallery){
+   try{
+     const response=await fetch('/api/gallery',{cache:'no-store'});
+     if(response.ok){
+       const data=await response.json();
+       if(Array.isArray(data.items)&&data.items.length>0){
+         gallery.replaceChildren();
+         data.items.forEach(item=>{
+           if(!item||typeof item.url!=='string'||typeof item.title!=='string')return;
+           const figure=document.createElement('figure');
+           figure.className='gallery-photo';figure.tabIndex=0;figure.setAttribute('role','button');
+           figure.setAttribute('aria-label','Open photo: '+item.title);figure.dataset.openLabel='photo';
+           const img=document.createElement('img');img.src=item.url;img.alt=String(item.alt_text||item.title);img.loading='lazy';
+           const caption=document.createElement('figcaption');caption.textContent=item.title;
+           figure.append(img,caption);gallery.appendChild(figure);
+         });
+       }
+     }
+   }catch(error){/* Keep the built-in portfolio visible if the gallery API is unavailable. */}
+ }
+ const photos=[...document.querySelectorAll('#gallery .gallery-photo')];
+ if(!photos.length)return;
+ const overlay=document.createElement('div');overlay.id='galleryLightbox';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Salon photo viewer');
+ overlay.innerHTML='<button class="lightbox-close" type="button" aria-label="Close photo viewer">×</button><button class="lightbox-prev" type="button" aria-label="Previous photo">‹</button><img alt=""><button class="lightbox-next" type="button" aria-label="Next photo">›</button>';
+ document.body.appendChild(overlay);
+ const image=overlay.querySelector('img'),close=overlay.querySelector('.lightbox-close'),prev=overlay.querySelector('.lightbox-prev'),next=overlay.querySelector('.lightbox-next');let index=0,lastFocus=null;
+ function show(n){index=(n+photos.length)%photos.length;const img=photos[index].querySelector('img');image.src=img.currentSrc||img.src;image.alt=img.alt;}
+ function open(n){lastFocus=document.activeElement;show(n);overlay.classList.add('open');document.body.style.overflow='hidden';close.focus();}
+ function shut(){overlay.classList.remove('open');document.body.style.overflow='';if(lastFocus)lastFocus.focus();}
+ photos.forEach((photo,n)=>{photo.addEventListener('click',()=>open(n));photo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(n);}});});
+ close.addEventListener('click',shut);prev.addEventListener('click',()=>show(index-1));next.addEventListener('click',()=>show(index+1));
+ overlay.addEventListener('click',e=>{if(e.target===overlay)shut();});
+ document.addEventListener('keydown',e=>{if(!overlay.classList.contains('open'))return;if(e.key==='Escape')shut();if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1);});
+})();
+</script>
+</body>
+</html>
