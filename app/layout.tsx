@@ -4,17 +4,17 @@ import './globals.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://first-class-styles.vercel.app'),
-  title: 'First Class Styles | Salon & Hair Spa in Suitland, MD',
+  title: 'First Class Styles | Coming Soon',
   description:
-    'Book your salon appointment at First Class Styles in Suitland, Maryland. Explore sew-ins, quick weaves, silk presses, and signature hair care.',
+    'First Class Styles Salon & Hair Spa in Suitland, Maryland is coming soon. Our website and online booking will open shortly.',
   applicationName: 'First Class Styles – Salon & Hair Spa',
   verification: {
     google: 'mxBidX8Hy5f7Cn20eESRsBgHS9EmVKUVA5Vp7EuvtMQ',
   },
   openGraph: {
-    title: 'First Class Styles | Salon & Hair Spa',
+    title: 'First Class Styles | Coming Soon',
     description:
-      'Professional hair services in Suitland, Maryland. Request your appointment online.',
+      'First Class Styles Salon & Hair Spa in Suitland, Maryland is coming soon. Online booking is not open yet.',
     url: 'https://first-class-styles.vercel.app',
     siteName: 'First Class Styles – Salon & Hair Spa',
     locale: 'en_US',
@@ -22,9 +22,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'First Class Styles | Salon & Hair Spa',
+    title: 'First Class Styles | Coming Soon',
     description:
-      'Professional hair services in Suitland, Maryland. Request your appointment online.',
+      'First Class Styles Salon & Hair Spa in Suitland, Maryland is coming soon. Online booking is not open yet.',
   },
   icons: {
     icon: [

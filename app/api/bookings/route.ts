@@ -76,7 +76,19 @@ async function supabaseRequest(path: string, init?: RequestInit) {
   });
 }
 
+function publicBookingEnabled() {
+  return process.env.PUBLIC_LAUNCH_ENABLED === "true";
+}
+
+function launchClosed() {
+  return NextResponse.json(
+    { error: "Online booking is not open yet. Please check back soon or contact the salon." },
+    { status: 503, headers: { "Cache-Control": "no-store" } }
+  );
+}
+
 export async function GET() {
+  if (!publicBookingEnabled()) return launchClosed();
   try {
     const now = new Date();
     const start = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
@@ -108,6 +120,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!publicBookingEnabled()) return launchClosed();
   if (!sameOrigin(request)) return jsonError("Request origin could not be verified.", 403);
   try {
     // Keep the booking payload small: valid notes are limited to 1,500 chars.

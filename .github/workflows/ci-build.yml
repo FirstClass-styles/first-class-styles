@@ -25,3 +25,40 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build Next.js app
         run: pnpm build
+
+      - name: Smoke-test closed public booking API
+        env:
+          PUBLIC_LAUNCH_ENABLED: "false"
+          PORT: "3000"
+        run: |
+          set -euo pipefail
+          pnpm start > /tmp/first-class-styles-next.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:3000/ > /dev/null; then
+              break
+            fi
+            sleep 2
+          done
+
+          if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+            cat /tmp/first-class-styles-next.log
+            exit 1
+          fi
+
+          POST_STATUS=$(curl --silent --show-error --output /tmp/booking-post-response.json --write-out '%{http_code}' \
+            --request POST http://127.0.0.1:3000/api/bookings \
+            --header 'content-type: application/json' \
+            --data '{"name":"Automated launch-gate test","phone":"00000000000","email":"launch-gate-test@example.invalid","service":"Signature Silk Press","date":"2027-01-05","time":"09:00","notes":"Non-customer automated test only"}')
+
+          test "$POST_STATUS" = "503"
+          grep -F 'Online booking is not open yet. Please check back soon or contact the salon.' /tmp/booking-post-response.json
+
+          GET_STATUS=$(curl --silent --show-error --output /tmp/booking-get-response.json --write-out '%{http_code}' \
+            http://127.0.0.1:3000/api/bookings)
+          test "$GET_STATUS" = "503"
+          grep -F 'Online booking is not open yet. Please check back soon or contact the salon.' /tmp/booking-get-response.json
+
+          echo "Closed booking API smoke test passed: GET and POST both returned 503."
