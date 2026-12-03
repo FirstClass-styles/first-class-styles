@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'First Class Styles | Coming Soon',
     description:
-      'Professional hair services in Suitland, Maryland. Request your appointment online.',
+      'First Class Styles Salon & Hair Spa in Suitland, Maryland is coming soon. Online booking is not open yet.',
   },
   icons: {
     icon: [
