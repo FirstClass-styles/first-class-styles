@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   description:
     'Book your salon appointment at First Class Styles in Suitland, Maryland. Explore sew-ins, quick weaves, silk presses, and signature hair care.',
   applicationName: 'First Class Styles – Salon & Hair Spa',
+  verification: {
+    google: 'mxBidX8Hy5f7Cn20eESRsBgHS9EmVKUVA5Vp7EuvtMQ',
+  },
   openGraph: {
     title: 'First Class Styles | Salon & Hair Spa',
     description:
