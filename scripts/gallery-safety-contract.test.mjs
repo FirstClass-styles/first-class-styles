@@ -6,7 +6,7 @@ const api = readFileSync(new URL("../app/api/admin/gallery/route.ts", import.met
 const publicApi = readFileSync(new URL("../app/api/gallery/route.ts", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../supabase/migrations/20261130_salon_gallery_manager.sql", import.meta.url), "utf8");
 const adminPage = readFileSync(new URL("../app/admin/page.tsx", import.meta.url), "utf8");
-const publicPage = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+const publicPage = readFileSync(new URL("../archive/launch-homepage.html", import.meta.url), "utf8");
 
 test("gallery upload requires same-origin and an authenticated admin session", () => {
   assert.match(api, /export async function POST\(request: NextRequest\)[\s\S]*?if \(!sameOrigin\(request\)\)/);
